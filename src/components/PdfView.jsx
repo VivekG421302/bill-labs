@@ -1,10 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import workerSrc from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
+import { loadPdfjs } from '../cab/pdfjs.js'
 import { renderPreview } from '../cab/exporter.js'
 import { PAGE } from '../cab/layout.js'
-
-let pdfjsP
-const loadPdfjs = () => (pdfjsP ??= import('pdfjs-dist').then((m) => { m.GlobalWorkerOptions.workerSrc = workerSrc; return m }))
 
 // Renders the real generated PDF (the full A4 page) onto a canvas,
 // so what you preview is exactly what you download. Works the same on phones.

@@ -1,14 +1,15 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import BillForm from '../components/BillForm.jsx'
 import BulkPanel from '../components/BulkPanel.jsx'
 import LogoPanel from '../components/LogoPanel.jsx'
-import Modal from '../components/Modal.jsx'
-import PdfView from '../components/PdfView.jsx'
+import PreviewPane from '../components/PreviewPane.jsx'
 import { DEFAULT_LOGO } from '../cab/assets.js'
 import { FIELDS, emptyBill, resolveFileBase, toInputTime } from '../cab/fields.js'
 import { downloadOne, downloadText, downloadZip } from '../cab/exporter.js'
 import { friendly, usePage } from '../shell.js'
 import { templateCsv } from '../cab/csv.js'
+import { downloadPng, openPdfTab, printPdf } from '../cab/preview.js'
+import { UBER_URL } from '../links.js'
 import { useStored } from '../cab/store.js'
 
 function useWide(q = '(min-width: 1000px)') {
@@ -35,9 +36,10 @@ export default function CabBill() {
   const [pendingCsv, setPendingCsv] = useState(null)
   const [drag, setDrag] = useState(false)
   const [showPrev, setShowPrev] = useState(true)
+  const [mobPrev, setMobPrev] = useState(false)
+  const bodyRef = useRef(null)
   const [bill, setBill] = useState(emptyBill)
   const [editingId, setEditingId] = useState(null)
-  const [preview, setPreview] = useState(null)
   const [msg, setMsg] = useState('')
   const [busy, setBusy] = useState(false)
   const wide = useWide()
@@ -61,19 +63,31 @@ export default function CabBill() {
     const auto = resolveFileBase({ ...r.bill, fileName: '' })
     const isAuto = r.fileBase === auto || new RegExp(`^${auto.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}_\\d+$`).test(r.fileBase)
     setBill({ ...emptyBill(), ...r.bill, rideTime: toInputTime(r.bill.rideTime), fileName: isAuto ? '' : r.fileBase })
-    setEditingId(r.id); setPreview(null); setMsg(''); setTab('single')
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+    setEditingId(r.id); setMsg(''); setTab('single')
+    bodyRef.current?.scrollTo({ top: 0, behavior: 'smooth' })
   }
   const editing = records.find((r) => r.id === editingId)
-  const saveEdit = () => {
+  // Writes the form back into the bill it was opened from. Returns false when something is missing.
+  const commitEdit = () => {
     const m = missing()
-    if (m.length) return setMsg(`Please fill: ${m.join(', ')}.`)
+    if (m.length) { setMsg(`Please fill: ${m.join(', ')}.`); return false }
     const used = new Set(records.filter((r) => r.id !== editingId).map((r) => r.fileBase.toLowerCase()))
     const wanted = resolveFileBase(bill)
     let base = wanted, n = 2
     while (used.has(base.toLowerCase())) base = `${wanted}_${n++}`
     setRecords(records.map((r) => (r.id === editingId ? { ...r, bill: { ...bill }, fileBase: base } : r)))
+    return true
+  }
+  const saveEdit = () => {
+    if (!commitEdit()) return
     setBill(emptyBill()); setEditingId(null); setMsg(''); setTab('bulk')
+  }
+  // previous / next bill of a bulk list, from the form header (the open bill is saved first)
+  const editIdx = editingId ? records.findIndex((r) => r.id === editingId) : -1
+  const goEntry = (d) => {
+    const n = records[editIdx + d]
+    if (!n || !commitEdit()) return
+    editRecord(n)
   }
   const cancelEdit = () => { setBill(emptyBill()); setEditingId(null); setMsg('') }
   // What the shared navbar's Download window offers on this page.
@@ -82,12 +96,18 @@ export default function CabBill() {
     if (m.length) { setTab('single'); throw friendly(`Please fill: ${m.join(', ')}.`) }
     await downloadOne(bill, fileBase, kind, logo)
   }
+  const dlPng = async () => {
+    const m = missing()
+    if (m.length) { setTab('single'); throw friendly(`Please fill: ${m.join(', ')}.`) }
+    await downloadPng(bill, fileBase, logo)
+  }
   usePage(() => {
     const items = []
     if (tab === 'single') {
       items.push(
         { group: 'This bill', label: 'PDF', desc: 'A4 document, ready to print or send', icon: 'file', run: () => dlBill('pdf') },
         { group: 'This bill', label: 'Word', desc: 'Editable .docx file', icon: 'file', run: () => dlBill('docx') },
+        { group: 'This bill', label: 'Image (PNG)', desc: 'The A4 page as a picture', icon: 'file', run: () => dlPng() },
       )
     }
     if (records.length) {
@@ -98,32 +118,46 @@ export default function CabBill() {
       )
     }
     return { downloads: items }
-  })
+  }, { bare: true })
 
-  // arrows in the bill preview: step through the bills created from a CSV
-  const previewIdx = preview && preview.id ? records.findIndex((r) => r.id === preview.id) : -1
-  const stepPreview = (d) => { const n = records[previewIdx + d]; if (n) setPreview(n) }
-  useEffect(() => {
-    if (previewIdx < 0) return
-    const onKey = (e) => {
-      if (e.altKey || e.ctrlKey || e.metaKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return
-      const n = records[previewIdx + (e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0)]
-      if (n && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); setPreview(n) }
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [previewIdx, records])
-
-  const openPreview = () => {
-    const m = missing()
-    if (m.length) return setMsg(`Please fill: ${m.join(', ')}.`)
-    setMsg(''); setPreview({ bill, fileBase })
+  // What the preview pane shows and what its buttons act on.
+  const shown = tab === 'single' || !records.length ? { bill, fileBase } : { bill: records[0].bill, fileBase: records[0].fileBase }
+  const canAct = tab !== 'start' && (tab !== 'single' || missing().length === 0)
+  const act = (fn) => async () => {
+    if (tab === 'single') { const m = missing(); if (m.length) return setMsg(`Please fill: ${m.join(', ')}.`) }
+    setMsg('')
+    try { await fn(shown.bill, logo) } catch (e) { console.error(e); setMsg('Could not make the file. Please try again.') }
   }
+  const switchBill = (v) => { if (v === 'uber') window.location.href = UBER_URL }
 
   return (
-    <section className="cab">
-      <h1>Rapido bill</h1>
-      {(logoErr || recErr) && <p className="error" role="alert">{logoErr || recErr}</p>}
+    <div className={`ws ${showPrev ? '' : 'ws-noprev'} ${mobPrev ? 'ws-mobprev' : ''}`}>
+      <section className="ws-work">
+        <header className="ws-head">
+          <button type="button" className="ws-ib" onClick={() => window.BillLabs?.open('menu')} aria-label="Open menu" title="Menu">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
+          </button>
+          <div className="ws-type">
+            {editIdx >= 0 && (
+              <button type="button" className="ws-ib" disabled={editIdx <= 0} onClick={() => goEntry(-1)} aria-label="Previous bill" title="Previous bill"><Chev dir="l" /></button>
+            )}
+            <select value="rapido" onChange={(e) => switchBill(e.target.value)} aria-label="Bill type">
+              <option value="rapido">Rapido bill</option>
+              <option value="uber">Uber bill</option>
+            </select>
+            {editIdx >= 0 && (
+              <>
+                <span className="muted small ws-count" aria-live="polite">{editIdx + 1} / {records.length}</span>
+                <button type="button" className="ws-ib" disabled={editIdx >= records.length - 1} onClick={() => goEntry(1)} aria-label="Next bill" title="Next bill"><Chev dir="r" /></button>
+              </>
+            )}
+          </div>
+          <button type="button" className="ws-ib" onClick={() => (wide ? setShowPrev(!showPrev) : setMobPrev(true))} aria-label={wide ? (showPrev ? 'Hide preview' : 'Show preview') : 'Show preview'} title="Toggle preview">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M14 4v16" /></svg>
+          </button>
+        </header>
+        <div className="ws-body" ref={bodyRef}>
+          {(logoErr || recErr) && <p className="error" role="alert">{logoErr || recErr}</p>}
 
       {tab === 'start' ? (
         <div className="start">
@@ -168,7 +202,7 @@ export default function CabBill() {
       )}
 
       {tab === 'start' ? null : tab === 'single' ? (
-        <div className={wide && showPrev ? 'split' : ''}>
+        <div>
           <div className="card">
             {editingId && (
               <div className="banner" role="status">
@@ -178,45 +212,26 @@ export default function CabBill() {
             <BillForm bill={bill} setBill={setBill} fileBase={bill.fileName.trim() || bill.rideId.trim() ? fileBase : 'CAB_RECEIPT_<Ride ID>'} />
             {msg && <p className="error" role="alert">{msg}</p>}
             <div className="row actions">
-              {!wide && <button type="button" className="btn" onClick={openPreview}>Preview PDF</button>}
-              {wide && <button type="button" className="btn" onClick={() => setShowPrev(!showPrev)} aria-pressed={showPrev}>{showPrev ? 'Hide preview' : 'Show preview'}</button>}
               {editing && <button type="button" className="btn btn-primary" onClick={saveEdit}>Save changes to list</button>}
               <button type="button" className={editing ? 'btn' : 'btn btn-primary'} disabled={busy} onClick={() => run('pdf')}>Download PDF</button>
               <button type="button" className="btn" disabled={busy} onClick={() => run('docx')}>Download Word</button>
               <button type="button" className="btn btn-ghost" onClick={cancelEdit}>{editingId ? 'Cancel edit' : 'Clear form'}</button>
             </div>
           </div>
-          {wide && showPrev && (
-            <aside className="card sticky" aria-label="Live preview">
-              <h2>Preview</h2>
-              <PdfView bill={bill} logo={logo} delay={350} />
-            </aside>
-          )}
         </div>
       ) : (
-        <BulkPanel logo={logo} records={records} setRecords={setRecords} onPreview={(r) => setPreview(r)} initialFile={pendingCsv} onInitialFile={() => setPendingCsv(null)} />
+        <BulkPanel logo={logo} records={records} setRecords={setRecords} onPreview={(r) => editRecord(r)} initialFile={pendingCsv} onInitialFile={() => setPendingCsv(null)} />
       )}
-
-      {preview && (
-        <Modal
-          title={preview.fileBase}
-          onClose={() => setPreview(null)}
-          nav={previewIdx >= 0 && records.length > 1 ? (
-            <>
-              <button type="button" className="btn btn-sm nav-btn" disabled={previewIdx <= 0} onClick={() => stepPreview(-1)} aria-label="Previous bill" title="Previous bill (left arrow)"><Chev dir="l" /></button>
-              <span className="muted small" aria-live="polite">{previewIdx + 1} / {records.length}</span>
-              <button type="button" className="btn btn-sm nav-btn" disabled={previewIdx >= records.length - 1} onClick={() => stepPreview(1)} aria-label="Next bill" title="Next bill (right arrow)"><Chev dir="r" /></button>
-            </>
-          ) : null}
-          actions={<>
-            <button type="button" className="btn" onClick={() => (preview.id ? editRecord(preview) : setPreview(null))}>Edit</button>
-            <button type="button" className="btn btn-primary" onClick={() => downloadOne(preview.bill, preview.fileBase, 'pdf', logo)}>Download PDF</button>
-            <button type="button" className="btn" onClick={() => downloadOne(preview.bill, preview.fileBase, 'docx', logo)}>Download Word</button>
-          </>}
-        >
-          <PdfView bill={preview.bill} logo={logo} />
-        </Modal>
+        </div>
+      </section>
+      {(wide ? showPrev : mobPrev) && (
+        <PreviewPane
+          bill={shown.bill} logo={logo} disabled={!canAct}
+          onOpen={act(openPdfTab)} onPrint={act(printPdf)}
+          onDownload={() => window.BillLabs?.open('downloads')}
+          onClose={wide ? null : () => setMobPrev(false)}
+        />
       )}
-    </section>
+    </div>
   )
 }

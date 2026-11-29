@@ -61,21 +61,15 @@
 
   /* ---------------------------------------------------------------- pages */
   var PAGES = [
-    { id: "home", label: "Home", href: ROOT, icon: "home" },
-    { id: "cabs", label: "Cabs", href: ROOT + "#/cabs", icon: "car", up: "home" },
-    { id: "rapido", label: "Rapido", href: ROOT + "#/cabs/rapido", icon: "car", up: "cabs", sub: true },
-    { id: "uber", label: "Uber", href: ROOT + "uber-bill/", icon: "pin", up: "cabs", sub: true },
-    { id: "bills", label: "Bills", href: ROOT + "#/bills", icon: "file", up: "home" },
-    { id: "petrol", label: "Petrol bill", href: ROOT + "petrol-bill/", icon: "fuel", up: "bills", sub: true }
+    { id: "rapido", label: "Rapido bill", href: ROOT, icon: "car" },
+    { id: "uber", label: "Uber bill", href: ROOT + "uber-bill/", icon: "pin", up: "rapido" },
+    { id: "petrol", label: "Petrol bill", href: ROOT + "petrol-bill/", icon: "fuel", up: "rapido" }
   ];
   function current() {
-    var p = location.pathname, h = location.hash;
+    var p = location.pathname;
     if (/\/petrol-bill\//.test(p)) return "petrol";
     if (/\/uber-bill\//.test(p)) return "uber";
-    if (/^#\/(cabs\/rapido|cab-bill)/.test(h)) return "rapido";
-    if (/^#\/cabs/.test(h)) return "cabs";
-    if (/^#\/bills/.test(h)) return "bills";
-    return "home";
+    return "rapido";
   }
   var cfg = {};                 // what the page offers (see BillLabs.page)
 
@@ -149,7 +143,7 @@
     ':root[data-theme=dark]{--bl-bg:#14171d;--bl-ink:#e5e7eb;--bl-mut:#9ca3af;--bl-line:#333a47;--bl-hover:#262b36;--bl-field:#0e1015;--bl-err:#f2877f}',
     '.bl-bar,.bl-side,.bl-dlg,.bl-scrim{font:14px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--bl-ink);-webkit-text-size-adjust:100%}',
     '.bl-bar *,.bl-side *,.bl-dlg *{box-sizing:border-box}',
-    '.bl-bar{position:sticky;top:0;z-index:60;height:var(--bl-h);display:flex;align-items:center;gap:8px;padding:0 max(12px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left));background:var(--bl-bg);border-bottom:1px solid var(--bl-line)}',
+    '.bl-bar[hidden]{display:none}.bl-bar{position:sticky;top:0;z-index:60;height:var(--bl-h);display:flex;align-items:center;gap:8px;padding:0 max(12px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left));background:var(--bl-bg);border-bottom:1px solid var(--bl-line)}',
     '.bl-left{display:flex;align-items:center;gap:8px;min-width:0;flex:1}',
     '.bl-back,.bl-brand{display:inline-flex;align-items:center;gap:6px;height:40px;color:var(--bl-ink);text-decoration:none;font-weight:700;font-size:15px;flex:none;border-radius:10px}',
     '.bl-back{padding:0 12px 0 6px;border:1px solid var(--bl-line)}.bl-back:hover{background:var(--bl-hover)}',
@@ -244,8 +238,9 @@
 
   function renderBar() {
     if (!bar) return;
+    bar.hidden = !!cfg.bare;   // workspace pages draw their own header
     var cur = current(), pg = PAGES.filter(function (p) { return p.id === cur; })[0], up = PAGES.filter(function (p) { return p.id === pg.up; })[0] || PAGES[0];
-    $("#bl-left").innerHTML = cur === "home"
+    $("#bl-left").innerHTML = cur === "rapido"
       ? '<a class="bl-brand" href="' + ROOT + '" aria-label="Bill Labs home">' + BRAND + '<span>Bill Labs</span></a>'
       : '<a class="bl-back" href="' + up.href + '" aria-label="Back to ' + esc(up.label) + '">' + ic("back") + '<span>' + esc(up.label) + '</span></a><span class="bl-sep"></span><span class="bl-title">' + ic(pg.icon, 18) + '<span>' + esc(cfg.title || pg.label) + '</span></span>';
     $("#bl-dl").hidden = !cfg.downloads;
@@ -263,7 +258,7 @@
     var cur = current(), dark = H.dataset.theme === "dark", h = "";
     h += '<div class="bl-side-h"><span class="bl-side-t">Menu</span><button class="bl-ib" type="button" data-bl="close" aria-label="Close menu">' + ic("close") + '</button></div><div class="bl-side-b">';
     h += '<div class="bl-sec">Pages</div>';
-    PAGES.forEach(function (p) { h += '<a class="bl-item' + (p.sub ? " sub" : "") + (p.id === cur ? " on" : "") + '" href="' + p.href + '"' + (p.id === cur ? ' aria-current="page"' : "") + ">" + ic(p.icon) + "<span>" + p.label + "</span></a>"; });
+    PAGES.forEach(function (p) { h += '<a class="bl-item' + (p.id === cur ? " on" : "") + '" href="' + p.href + '"' + (p.id === cur ? ' aria-current="page"' : "") + ">" + ic(p.icon) + "<span>" + p.label + "</span></a>"; });
     if (cfg.menu && cfg.menu.length) {
       h += '<div class="bl-sec">This page</div>';
       cfg.menu.forEach(function (m, i) { h += '<button class="bl-item" type="button" data-bl="pm" data-i="' + i + '">' + ic(m.icon || "help") + "<span>" + esc(m.label) + "</span></button>"; });
