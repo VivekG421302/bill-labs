@@ -200,3 +200,18 @@ code { background: var(--code); padding: 0.05rem 0.35rem; border-radius: 4px; fo
 
 .hero-sm { padding-bottom: 1rem; }
 .hero-sm h1 { max-width: none; font-size: clamp(1.8rem, 5vw, 2.6rem); }
+
+/* ---------- Rapido start screen ---------- */
+.start { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 1rem; }
+.start-lead { font-size: 1rem; }
+.drop-big { min-height: 240px; position: relative; border-radius: 16px; }
+.drop-in { display: flex; flex-direction: column; align-items: center; gap: 0.35rem; max-width: 52ch; }
+.drop-in svg { color: var(--amber); margin-bottom: 0.3rem; }
+.drop-in strong { font-size: 1.1rem; letter-spacing: 0.02em; text-transform: uppercase; }
+.start-actions { justify-content: center; }
+.startcard { display: flex; align-items: center; justify-content: space-between; gap: 1rem; text-align: left; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 1.4rem 1.25rem; cursor: pointer; }
+.startcard > span { display: flex; flex-direction: column; gap: 0.2rem; }
+.startcard strong { font-size: 1.1rem; text-transform: uppercase; letter-spacing: 0.02em; }
+.startcard:hover { border-color: var(--amber); }
+.startcard svg { color: var(--amber); flex: none; }
+.tab-back { display: inline-flex; align-items: center; padding: 0.6rem 0.5rem; }

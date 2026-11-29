@@ -6,8 +6,9 @@ import Modal from '../components/Modal.jsx'
 import PdfView from '../components/PdfView.jsx'
 import { DEFAULT_LOGO } from '../cab/assets.js'
 import { FIELDS, emptyBill, resolveFileBase, toInputTime } from '../cab/fields.js'
-import { downloadOne, downloadZip } from '../cab/exporter.js'
+import { downloadOne, downloadText, downloadZip } from '../cab/exporter.js'
 import { friendly, usePage } from '../shell.js'
+import { templateCsv } from '../cab/csv.js'
 import { useStored } from '../cab/store.js'
 
 function useWide(q = '(min-width: 1000px)') {
@@ -30,7 +31,10 @@ export default function CabBill() {
   const [stored, setLogo, logoErr] = useStored('billlabs.cab.logo', DEFAULT_LOGO)
   const logo = useMemo(() => ({ ...DEFAULT_LOGO, ...stored }), [stored])
   const [records, setRecords, recErr] = useStored('billlabs.cab.records', [])
-  const [tab, setTab] = useState('single')
+  const [tab, setTab] = useState('start')
+  const [pendingCsv, setPendingCsv] = useState(null)
+  const [drag, setDrag] = useState(false)
+  const [showPrev, setShowPrev] = useState(true)
   const [bill, setBill] = useState(emptyBill)
   const [editingId, setEditingId] = useState(null)
   const [preview, setPreview] = useState(null)
@@ -121,17 +125,50 @@ export default function CabBill() {
       <h1>Rapido bill</h1>
       {(logoErr || recErr) && <p className="error" role="alert">{logoErr || recErr}</p>}
 
-      <LogoPanel logo={logo} setLogo={setLogo} />
+      {tab === 'start' ? (
+        <div className="start">
+          <p className="lead start-lead">Make a Rapido receipt. Drop a CSV for many bills at once, or fill one bill in a form.</p>
+          <label
+            className={`drop drop-big ${drag ? 'drop-on' : ''}`}
+            onDragOver={(e) => { e.preventDefault(); setDrag(true) }}
+            onDragLeave={() => setDrag(false)}
+            onDrop={(e) => { e.preventDefault(); setDrag(false); const f = e.dataTransfer.files?.[0]; if (f) { setPendingCsv(f); setTab('bulk') } }}
+          >
+            <input type="file" accept=".csv,text/csv" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) { setPendingCsv(f); setTab('bulk') } }} />
+            <span className="drop-in">
+              <svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 16V4M6 10l6-6 6 6M4 20h16" /></svg>
+              <strong>Drop CSV for bulk create</strong>
+              <span className="muted small">or click to choose a file</span>
+              <span className="muted small">CSV needs the template headers: <code>CustomerName, RideID, DriverName, VehicleNumber, ModeOfVehicle, TimeOfRide, Price, SelectedPrice, FromLocation, ToLocation</code></span>
+            </span>
+          </label>
+          <div className="row start-actions">
+            <button type="button" className="btn" onClick={() => downloadText(templateCsv(), 'cab-bill-template.csv')}>Download template CSV</button>
+            {records.length > 0 && <button type="button" className="btn" onClick={() => setTab('bulk')}>Open created bills <span className="count">{records.length}</span></button>}
+          </div>
+          <button type="button" className="startcard" onClick={() => setTab('single')}>
+            <span><strong>Single create form</strong><span className="muted small">Fill one bill and see the PDF update as you type.</span></span>
+            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+          </button>
+        </div>
+      ) : (
+        <>
+          <LogoPanel logo={logo} setLogo={setLogo} />
 
-      <div className="tabs" role="tablist" aria-label="How to fill the bill">
-        <button role="tab" aria-selected={tab === 'single'} className={tab === 'single' ? 'tab on' : 'tab'} onClick={() => setTab('single')}>Fill by form</button>
-        <button role="tab" aria-selected={tab === 'bulk'} className={tab === 'bulk' ? 'tab on' : 'tab'} onClick={() => setTab('bulk')}>
-          Bulk from CSV{records.length > 0 && <span className="count">{records.length}</span>}
-        </button>
-      </div>
+          <div className="tabs" role="tablist" aria-label="How to fill the bill">
+            <button type="button" className="tab tab-back" onClick={() => setTab('start')} aria-label="Back to start" title="Back to start">
+              <Chev dir="l" />
+            </button>
+            <button role="tab" aria-selected={tab === 'single'} className={tab === 'single' ? 'tab on' : 'tab'} onClick={() => setTab('single')}>Single</button>
+            <button role="tab" aria-selected={tab === 'bulk'} className={tab === 'bulk' ? 'tab on' : 'tab'} onClick={() => setTab('bulk')}>
+              Bulk{records.length > 0 && <span className="count">{records.length}</span>}
+            </button>
+          </div>
+        </>
+      )}
 
-      {tab === 'single' ? (
-        <div className={wide ? 'split' : ''}>
+      {tab === 'start' ? null : tab === 'single' ? (
+        <div className={wide && showPrev ? 'split' : ''}>
           <div className="card">
             {editingId && (
               <div className="banner" role="status">
@@ -142,13 +179,14 @@ export default function CabBill() {
             {msg && <p className="error" role="alert">{msg}</p>}
             <div className="row actions">
               {!wide && <button type="button" className="btn" onClick={openPreview}>Preview PDF</button>}
+              {wide && <button type="button" className="btn" onClick={() => setShowPrev(!showPrev)} aria-pressed={showPrev}>{showPrev ? 'Hide preview' : 'Show preview'}</button>}
               {editing && <button type="button" className="btn btn-primary" onClick={saveEdit}>Save changes to list</button>}
               <button type="button" className={editing ? 'btn' : 'btn btn-primary'} disabled={busy} onClick={() => run('pdf')}>Download PDF</button>
               <button type="button" className="btn" disabled={busy} onClick={() => run('docx')}>Download Word</button>
               <button type="button" className="btn btn-ghost" onClick={cancelEdit}>{editingId ? 'Cancel edit' : 'Clear form'}</button>
             </div>
           </div>
-          {wide && (
+          {wide && showPrev && (
             <aside className="card sticky" aria-label="Live preview">
               <h2>Preview</h2>
               <PdfView bill={bill} logo={logo} delay={350} />
@@ -156,7 +194,7 @@ export default function CabBill() {
           )}
         </div>
       ) : (
-        <BulkPanel logo={logo} records={records} setRecords={setRecords} onPreview={(r) => setPreview(r)} />
+        <BulkPanel logo={logo} records={records} setRecords={setRecords} onPreview={(r) => setPreview(r)} initialFile={pendingCsv} onInitialFile={() => setPendingCsv(null)} />
       )}
 
       {preview && (

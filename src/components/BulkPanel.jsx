@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { parseBillCsv, templateCsv } from '../cab/csv.js'
 import { displayPrice, resolveFileBase } from '../cab/fields.js'
 import { downloadOne, downloadText, downloadZip } from '../cab/exporter.js'
@@ -11,7 +11,7 @@ async function readText(file) {
   catch { return new TextDecoder('windows-1252').decode(buf) } // Excel "CSV (Comma delimited)"
 }
 
-export default function BulkPanel({ logo, records, setRecords, onPreview }) {
+export default function BulkPanel({ logo, records, setRecords, onPreview, initialFile, onInitialFile }) {
   const [parsed, setParsed] = useState(null)
   const [source, setSource] = useState('')
   const [readErr, setReadErr] = useState('')
@@ -26,6 +26,12 @@ export default function BulkPanel({ logo, records, setRecords, onPreview }) {
     try { setParsed(parseBillCsv(await readText(file))); setSource(file.name) }
     catch { setReadErr('That file could not be read as a CSV.') }
   }
+
+  // A CSV dropped on the start screen is read here as soon as this panel opens.
+  useEffect(() => {
+    if (initialFile) { load(initialFile); onInitialFile?.() }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialFile])
 
   const create = () => {
     const used = new Set(records.map((r) => r.fileBase.toLowerCase()))
