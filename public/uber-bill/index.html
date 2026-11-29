@@ -130,6 +130,37 @@ details.sec[open]{padding-bottom:10px}
   .sheet{box-shadow:none;margin:0;zoom:.833;page-break-after:always;break-after:page}
   .stage .rcw:last-child .sheet:last-child{page-break-after:auto;break-after:auto}
 }
+
+/* ---- workspace layout: form on the left (with its own header), A4 preview on the right ---- */
+.app{position:fixed;inset:0;min-height:0;grid-template-columns:minmax(440px,5fr) minmax(0,6fr)}
+.app.noprev{grid-template-columns:minmax(0,1fr)}.app.noprev .stagewrap{display:none}
+.panel{position:static;max-height:none;height:100%;overflow:auto;padding-top:0}
+.ws-head{position:sticky;top:0;z-index:8;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin:0 -18px 12px;padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top));background:var(--ui-panel);border-bottom:1px solid var(--ui-line)}
+.ws-head button,.pvb{margin:0;width:40px;height:40px;padding:0;display:inline-flex;align-items:center;justify-content:center;background:var(--ui-panel);color:var(--ui-ink);border:1px solid var(--ui-line);border-radius:10px;cursor:pointer}
+.ws-head button:hover:not(:disabled),.pvb:hover:not(:disabled){border-color:#f0a919}
+.ws-head .ic,.pvb .ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ws-head #wstype{width:auto;height:40px;font-weight:700;font-size:14px;padding:0 10px;border-radius:8px}
+.ws-head .rnav{position:static;padding:0;border:0;background:none;gap:6px;z-index:auto}
+.ws-head .rnav select{max-width:130px;height:40px}
+.ws-head .rnav button{width:40px;height:40px}
+.panel h1{margin-top:4px}
+.stagewrap{position:relative;min-width:0;height:100%;background:#e6e9ee}
+:root[data-theme=dark] .stagewrap{background:#2a2f3a}
+.stage{position:absolute;inset:0;display:flex;padding:12px;overflow:auto}
+.app .stage .rcw.cur{margin:auto;flex:none;zoom:var(--k,1)}
+.app .stage .sheet{margin:0;box-shadow:0 2px 10px rgba(0,0,0,.3)}
+.stage.zoomed{cursor:grab}
+.pvb{position:absolute;border-radius:999px;width:46px;height:46px;box-shadow:0 2px 8px rgba(0,0,0,.25);z-index:5}
+#pvopen{top:14px;left:14px}#pvclose{top:14px;right:14px;display:none}
+#pvprint{right:16px;bottom:74px}#pvdl{right:16px;bottom:16px;background:#f0a919;border-color:#f0a919;color:#2a1c00}
+#pvfit{position:absolute;left:14px;bottom:16px;z-index:5;display:none;margin:0;font-size:12px;padding:5px 10px;border-radius:999px;background:var(--ui-panel);color:var(--ui-ink);border:1px solid var(--ui-line)}
+@media (max-width:899px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .stagewrap{display:none}
+  .app.mobprev .stagewrap{display:block;position:fixed;inset:0;z-index:40}
+  .app.mobprev #pvclose{display:inline-flex}
+}
+@media print{.app .stage .rcw.cur{zoom:1!important}.stagewrap{position:static;height:auto;overflow:visible}.stage{position:static;display:block;padding:0}.pvb,#pvfit{display:none!important}}
 </style>
 </head>
 <body>
@@ -137,6 +168,11 @@ details.sec[open]{padding-bottom:10px}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></symbol><symbol id="i-car" viewBox="0 0 24 24"><path d="M5 17H3v-5l2-5a2 2 0 011.9-1.3h10.2A2 2 0 0119 7l2 5v5h-2"/><path d="M3 12h18"/><circle cx="7.5" cy="17" r="2"/><circle cx="16.5" cy="17" r="2"/><path d="M9.5 17h5"/></symbol><symbol id="i-fuel" viewBox="0 0 24 24"><path d="M14 13h2a2 2 0 012 2v2a2 2 0 004 0v-7a2 2 0 00-.6-1.4L18 5"/><path d="M14 21V5a2 2 0 00-2-2H5a2 2 0 00-2 2v16"/><path d="M2 21h13M3 9h11"/></symbol><symbol id="i-chl" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></symbol><symbol id="i-chr" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></symbol><symbol id="i-ride" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></symbol></svg>
 <div class="app">
 <aside class="panel">
+  <div class="ws-head" id="wshead">
+    <button type="button" id="wsmenu" aria-label="Open menu" title="Menu"><svg class="ic" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    <select id="wstype" aria-label="Bill type"><option value="rapido">Rapido bill</option><option value="uber" selected>Uber bill</option></select>
+    <button type="button" id="wstoggle" aria-label="Show or hide preview" title="Toggle preview"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M14 4v16"/></svg></button>
+  </div>
   <h1>Ride Receipt Generator</h1>
 
   <details class="sec" open><summary>1. Rider &amp; trip <em>every receipt</em></summary>
@@ -211,6 +247,11 @@ details.sec[open]{padding-bottom:10px}
   </div>
 </aside>
 <main class="stagewrap">
+  <button type="button" class="pvb" id="pvopen" aria-label="Open full preview in a new tab" title="Open full preview in a new tab"><svg class="ic" viewBox="0 0 24 24"><path d="M7 17L17 7M8 7h9v9"/></svg></button>
+  <button type="button" class="pvb" id="pvclose" aria-label="Close preview" title="Close preview"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <button type="button" class="pvb" id="pvprint" aria-label="Print" title="Print this receipt"><svg class="ic" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M7 14h10v7H7z"/></svg></button>
+  <button type="button" class="pvb" id="pvdl" aria-label="Download" title="Download (PDF, Word, ZIP)"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></button>
+  <button type="button" id="pvfit">Fit</button>
   <div class="rnav" id="rnav" hidden>
     <button type="button" id="rprev" aria-label="Previous receipt" title="Previous receipt (left arrow)"><svg class="ic"><use href="#i-chl"/></svg></button>
     <select id="rjump" aria-label="Jump to a receipt"></select><span class="rcnt" id="rcnt"></span>
@@ -775,7 +816,7 @@ async function wordExport(list,asZip){
 (()=>{
  const printOne=()=>printSheets(true);
  window.BillLabs.page({
-  title:"Uber bill",
+  title:"Uber bill",bare:true,
   print:{label:"Print this receipt",system:()=>$("print").click()},
   downloads:()=>{
    const many=rows&&rows.length>1,pdf="Opens the print window: choose Save as PDF, paper A4, margins None, tick Background graphics";
@@ -831,5 +872,33 @@ render();
 if(logoRaw0)loadLogo(logoRaw0,true);
 </script>
 
+<script>
+/* workspace behaviour: header, preview toggle, fit-to-page, ctrl+scroll zoom, open / print / download buttons */
+(()=>{
+ const app=document.querySelector(".app"),st=$("stage"),head=$("wshead"),mobile=()=>matchMedia("(max-width:899px)").matches;
+ head.insertBefore($("rnav"),$("wstoggle"));          // previous / next receipt arrows live in the header
+ $("wsmenu").onclick=()=>window.BillLabs&&window.BillLabs.open("menu");
+ $("wstoggle").onclick=()=>app.classList.toggle(mobile()?"mobprev":"noprev");
+ $("pvclose").onclick=()=>app.classList.remove("mobprev");
+ let Z=1;
+ const fit=()=>{const k=Math.max(.1,Math.min((st.clientWidth-24)/SHEET_W,(st.clientHeight-24)/SHEET_H));
+  st.style.setProperty("--k",(k*Z).toFixed(4));st.classList.toggle("zoomed",Z>1);const b=$("pvfit");b.style.display=Z>1?"block":"none";b.textContent=Math.round(Z*100)+"% \u00B7 Fit"};
+ new ResizeObserver(fit).observe(st);fit();
+ st.addEventListener("wheel",e=>{if(!e.ctrlKey)return;e.preventDefault();Z=Math.min(4,Math.max(1,Z*(e.deltaY<0?1.1:.9)));fit()},{passive:false});
+ st.addEventListener("dblclick",()=>{Z=1;fit()});$("pvfit").onclick=()=>{Z=1;fit()};
+ let d=null;
+ st.addEventListener("pointerdown",e=>{if(Z>1)d={x:e.clientX,y:e.clientY,l:st.scrollLeft,t:st.scrollTop}});
+ addEventListener("pointermove",e=>{if(d){st.scrollLeft=d.l-(e.clientX-d.x);st.scrollTop=d.t-(e.clientY-d.y)}});
+ addEventListener("pointerup",()=>{d=null});
+ $("pvprint").onclick=()=>printSheets(true);
+ $("pvdl").onclick=()=>window.BillLabs&&window.BillLabs.open("downloads");
+ $("pvopen").onclick=()=>{      // the current receipt on its own page (same markup the print window uses)
+  const w=window.open("","_blank");if(!w)return;
+  const view="@page{size:A4;margin:0}body{margin:0;background:#e6e9ee}@media screen{.rcw{display:block!important}.sheet{margin:16px auto!important;box-shadow:0 2px 10px rgba(0,0,0,.3)}}"+
+   "@media print{body{background:#fff}.rcw{display:block!important}.sheet{box-shadow:none!important;margin:0!important;zoom:.833}.sheet,.sheet *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}";
+  const html=printDoc(true).replace(PRINT_CSS,view);w.document.open();w.document.write(html);w.document.close()};
+ $("wstype").onchange=e=>{if(e.target.value==="rapido")location.href=(window.BillLabs&&window.BillLabs.root)||"../"};
+})();
+</script>
 </body>
 </html>
