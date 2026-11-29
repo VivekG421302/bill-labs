@@ -217,13 +217,13 @@ code { background: var(--code); padding: 0.05rem 0.35rem; border-radius: 4px; fo
 .tab-back { display: inline-flex; align-items: center; padding: 0.6rem 0.5rem; }
 
 /* ---------- Workspace: work area on the left, A4 preview on the right ---------- */
-.ws { position: fixed; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr) min(calc((100dvh - 24px) * 0.7071 + 76px), 55vw); background: var(--paper); }
+.ws { position: fixed; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr) min(calc((100dvh - 24px) * 0.7071 + 24px), 55vw); background: var(--paper); }
 .ws.ws-noprev { grid-template-columns: minmax(0, 1fr); }
 .ws-loading { padding: 1rem; }
 .ws-work { display: flex; flex-direction: column; min-width: 0; min-height: 0; border-right: 1px solid var(--line); }
 .ws-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.55rem 0.75rem; padding-top: max(0.55rem, env(safe-area-inset-top)); background: var(--surface); border-bottom: 1px solid var(--line); flex: none; }
 .ws-type { display: flex; align-items: center; gap: 0.45rem; min-width: 0; }
-.ws-type select { font: inherit; font-weight: 700; min-height: 40px; padding: 0 0.7rem; border: 1px solid var(--field-line); border-radius: 8px; background: var(--field); color: var(--ink); max-width: 100%; }
+.ws-type select { font: inherit; font-size: 15px; font-weight: 700; min-width: 112px; min-height: 40px; padding: 0 0.7rem; border: 1px solid var(--field-line); border-radius: 8px; background: var(--field); color: var(--ink); max-width: 100%; }
 .ws-count { white-space: nowrap; }
 .ws-ib { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; flex: none; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); cursor: pointer; }
 .ws-ib:hover:not(:disabled) { background: var(--hover); border-color: var(--amber); }
@@ -233,7 +233,7 @@ code { background: var(--code); padding: 0.05rem 0.35rem; border-radius: 4px; fo
 .ws-body .card:last-child { margin-bottom: 0; }
 
 .ws-prev { position: relative; min-width: 0; height: 100%; background: var(--canvas); }
-.pv { position: absolute; inset: 0; overflow: auto; display: flex; padding: 12px 64px 12px 12px; } /* right gutter holds the buttons */
+.pv { position: absolute; inset: 0; overflow: auto; display: flex; padding: 12px; }
 .pv-zoom { cursor: grab; }
 .pv-page { margin: auto; flex: none; }
 .pv .pdfview { padding: 0; border: 0; background: transparent; }
@@ -242,9 +242,9 @@ code { background: var(--code); padding: 0.05rem 0.35rem; border-radius: 4px; fo
 .pv-btn:hover:not(:disabled) { border-color: var(--amber); }
 .pv-btn:disabled { opacity: 0.45; cursor: default; }
 .pv-primary { background: var(--amber); color: var(--amber-ink); border-color: var(--amber); }
-.pv-open { position: absolute; top: 14px; right: 9px; }
-.pv-close { position: absolute; top: 68px; right: 9px; }
-.pv-actions { position: absolute; right: 9px; bottom: 16px; display: flex; flex-direction: column; gap: 10px; }
+.pv-open { position: absolute; top: 14px; left: 14px; }
+.pv-close { position: absolute; top: 14px; right: 14px; }
+.pv-actions { position: absolute; right: 16px; bottom: 16px; display: flex; flex-direction: column; gap: 10px; }
 .pv-zoom-reset { position: absolute; left: 14px; bottom: 16px; font: inherit; font-size: 0.8rem; padding: 0.35rem 0.7rem; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
 
 @media (max-width: 999px) {

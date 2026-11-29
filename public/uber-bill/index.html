@@ -132,27 +132,27 @@ details.sec[open]{padding-bottom:10px}
 }
 
 /* ---- workspace layout: form on the left (with its own header), A4 preview on the right ---- */
-.app{position:fixed;inset:0;min-height:0;grid-template-columns:minmax(0,1fr) min(calc((100dvh - 24px)*.7727 + 76px),55vw)}
+.app{position:fixed;inset:0;min-height:0;grid-template-columns:minmax(0,1fr) min(calc((100dvh - 24px)*.7727 + 24px),55vw)}
 .app.noprev{grid-template-columns:minmax(0,1fr)}.app.noprev .stagewrap{display:none}
 .panel{position:static;max-height:none;height:100%;overflow:auto;padding-top:0}
 .ws-head{position:sticky;top:0;z-index:8;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin:0 -18px 12px;padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top));background:var(--ui-panel);border-bottom:1px solid var(--ui-line)}
 .ws-head button,.pvb{margin:0;width:40px;height:40px;padding:0;display:inline-flex;align-items:center;justify-content:center;background:var(--ui-panel);color:var(--ui-ink);border:1px solid var(--ui-line);border-radius:10px;cursor:pointer}
 .ws-head button:hover:not(:disabled),.pvb:hover:not(:disabled){border-color:#f0a919}
 .ws-head .ic,.pvb .ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.ws-head #wstype{width:auto;height:40px;font-weight:700;font-size:14px;padding:0 10px;border-radius:8px}
+.ws-head #wstype{width:auto;min-width:112px;height:40px;font-weight:700;font-size:15px;padding:0 10px;border-radius:8px}
 .ws-head .rnav{position:static;padding:0;border:0;background:none;gap:6px;z-index:auto}
 .ws-head .rnav select{max-width:130px;height:40px}
 .ws-head .rnav button{width:40px;height:40px}
 .panel h1{margin-top:4px}
 .stagewrap{position:relative;min-width:0;height:100%;background:#e6e9ee}
 :root[data-theme=dark] .stagewrap{background:#2a2f3a}
-.stage{position:absolute;inset:0;display:flex;padding:12px 64px 12px 12px;overflow:auto}
+.stage{position:absolute;inset:0;display:flex;padding:12px;overflow:auto}
 .app .stage .rcw.cur{margin:auto;flex:none;zoom:var(--k,1)}
 .app .stage .sheet{margin:0;box-shadow:0 2px 10px rgba(0,0,0,.3)}
 .stage.zoomed{cursor:grab}
 .pvb{position:absolute;border-radius:999px;width:46px;height:46px;box-shadow:0 2px 8px rgba(0,0,0,.25);z-index:5}
-#pvopen{top:14px;right:9px}#pvclose{top:68px;right:9px;display:none}
-#pvprint{right:9px;bottom:74px}#pvdl{right:9px;bottom:16px;background:#f0a919;border-color:#f0a919;color:#2a1c00}
+#pvopen{top:14px;left:14px}#pvclose{top:14px;right:14px;display:none}
+#pvprint{right:16px;bottom:74px}#pvdl{right:16px;bottom:16px;background:#f0a919;border-color:#f0a919;color:#2a1c00}
 #pvfit{position:absolute;left:14px;bottom:16px;z-index:5;display:none;margin:0;font-size:12px;padding:5px 10px;border-radius:999px;background:var(--ui-panel);color:var(--ui-ink);border:1px solid var(--ui-line)}
 @media (max-width:899px){
   .app{grid-template-columns:minmax(0,1fr)}
@@ -170,7 +170,7 @@ details.sec[open]{padding-bottom:10px}
 <aside class="panel">
   <div class="ws-head" id="wshead">
     <button type="button" id="wsmenu" aria-label="Open menu" title="Menu"><svg class="ic" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
-    <select id="wstype" aria-label="Bill type"><option value="rapido">Rapido bill</option><option value="uber" selected>Uber bill</option></select>
+    <select id="wstype" aria-label="Bill type"><option value="rapido">Rapido</option><option value="uber" selected>Uber</option></select>
     <button type="button" id="wstoggle" aria-label="Show or hide preview" title="Toggle preview"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M14 4v16"/></svg></button>
   </div>
   <h1>Ride Receipt Generator</h1>
@@ -709,7 +709,7 @@ function printDoc(onlyCur){
   const nodes=[...document.querySelectorAll("#stage .rcw")].filter(n=>!onlyCur||n.classList.contains("cur"));
   if(!nodes.length)return"";
   const links=[...document.querySelectorAll('link[rel=stylesheet]')].filter(l=>/^https?:/.test(l.href)).map(l=>`<link rel="stylesheet" href="${l.href}">`).join("");
-  return`<!doctype html><html><head><meta charset="utf-8"><title>Uber receipts</title>${links}<style>${cssAll(true)}\n${PRINT_CSS}</style></head><body>${nodes.map(n=>n.outerHTML).join("")}</body></html>`}
+  return`<!doctype html><html><head><meta charset="utf-8"><title>${esc(UFN.custom||UFN.auto||"Uber receipts")}</title>${links}<style>${cssAll(true)}\n${PRINT_CSS}</style></head><body>${nodes.map(n=>n.outerHTML).join("")}</body></html>`}
 async function printSheets(onlyCur){
   const html=printDoc(onlyCur);if(!html)return;
   const f=document.createElement("iframe");f.setAttribute("aria-hidden","true");f.style.cssText="position:fixed;left:-99999px;top:0;width:816px;height:1056px;border:0";
@@ -719,6 +719,7 @@ async function printSheets(onlyCur){
   w.addEventListener("afterprint",gone);setTimeout(()=>{if(f.isConnected)f.remove()},180000);
   w.focus();w.print()}
 // file name like Receipt_10Aug2026_141133: receipt date (ddMonyyyy) + payment time (hhmm) + random seconds 01-59
+const UFN={custom:"",auto:""};   // file name of a single receipt: typed in the Download window, else generated once per opening
 function receiptFileName(d,used){
   const now=new Date(),p=dparts(d.date),ok=p.m&&p.d&&p.y,z=n=>String(n).padStart(2,"0");
   const y=ok?p.y:now.getFullYear(),m=ok?p.m:now.getMonth()+1,dd=ok?p.d:now.getDate();
@@ -806,7 +807,7 @@ async function wordExport(list,asZip){
       if(el){try{map=await elPng(el,css,408,417)}catch(e){map=null}}
       else{const ph=host.querySelector("div.map");if(ph)mapText=ph.textContent.trim()||mapText}
       const parts=window.UberDocx.build(docModel(list[i],f,{icons,logo,map,mapText}));
-      const base=receiptFileName(list[i],used);used.add(base);
+      const base=(list.length===1&&(UFN.custom||UFN.auto))?(UFN.custom||UFN.auto):receiptFileName(list[i],used);used.add(base);
       files.push({name:base+".docx",blob:makeZip(parts)});
       await sleep(0)}
   }finally{host.remove()}
@@ -818,19 +819,21 @@ async function wordExport(list,asZip){
  window.BillLabs.page({
   title:"Uber bill",bare:true,
   print:{label:"Print this receipt",system:()=>$("print").click()},
+  fileName:()=>{if(rows&&rows.length>1)return null;
+   return{value:UFN.custom||UFN.auto,placeholder:"File name",set:v=>{UFN.custom=v.replace(/[\\/:*?"<>|]+/g,"").trim()}}},
   downloads:()=>{
-   const many=rows&&rows.length>1,pdf="Opens the print window: choose Save as PDF, paper A4, margins None, tick Background graphics";
+   const many=rows&&rows.length>1;
+   UFN.auto=many?"":receiptFileName(formData(),new Set());
    const d=[];
-   const wd="Editable Word file (.docx) with the same layout";
-   if(many){const g=`All ${rows.length} receipts`;
-    d.push({group:g,label:"PDFs (ZIP)",desc:"One PDF per receipt, all in one ZIP file",icon:"zip",run:()=>zipPdfs(rows)},
-           {group:g,label:"Word files (ZIP)",desc:"One editable .docx per receipt, all in one ZIP file",icon:"zip",run:()=>wordExport(rows,true)},
-           {group:g,label:"All in one PDF (print window)",desc:pdf,icon:"file",closeFirst:true,run:()=>$("print").click()},
-           {group:"This receipt",label:`Only this one (${CUR+1} of ${rows.length})`,desc:pdf,icon:"file",closeFirst:true,run:printOne},
-           {group:"This receipt",label:`Only this one as Word (${CUR+1} of ${rows.length})`,desc:wd,icon:"file",run:()=>wordExport([rows[CUR]],false)})}
-   else d.push({group:"PDF",label:"Receipt as PDF",desc:pdf,icon:"file",closeFirst:true,run:()=>$("print").click()},
-               {group:"Word",label:"Receipt as Word",desc:wd,icon:"file",run:()=>wordExport([formData()],false)});
-   d.push({group:"Bulk create",label:"CSV template",desc:"Spreadsheet with a column for every receipt field",icon:"table",run:()=>{$("tpl").click()}});
+   if(many){
+    d.push({fmt:"pdf",short:"PDF",label:`This receipt as PDF (${CUR+1} of ${rows.length})`,icon:"file",closeFirst:true,run:printOne},
+           {fmt:"word",short:"Word",label:`This receipt as Word (${CUR+1} of ${rows.length})`,icon:"file",run:()=>wordExport([rows[CUR]],false)},
+           {label:"All PDFs (ZIP)",icon:"zip",run:()=>zipPdfs(rows)},
+           {label:"All Word files (ZIP)",icon:"zip",run:()=>wordExport(rows,true)},
+           {label:"All in one PDF",icon:"file",closeFirst:true,run:()=>$("print").click()})}
+   else d.push({fmt:"pdf",short:"PDF",label:"Receipt as PDF",icon:"file",closeFirst:true,run:()=>printSheets(true)},
+               {fmt:"word",short:"Word",label:"Receipt as Word",icon:"file",run:()=>wordExport([formData()],false)});
+   d.push({label:"CSV template",icon:"table",run:()=>{$("tpl").click()}});
    return d}
  });
 })();
@@ -881,7 +884,7 @@ if(logoRaw0)loadLogo(logoRaw0,true);
  $("wstoggle").onclick=()=>app.classList.toggle(mobile()?"mobprev":"noprev");
  $("pvclose").onclick=()=>app.classList.remove("mobprev");
  let Z=1;
- const fit=()=>{const k=Math.max(.1,Math.min((st.clientWidth-76)/SHEET_W,(st.clientHeight-24)/SHEET_H));
+ const fit=()=>{const k=Math.max(.1,Math.min((st.clientWidth-24)/SHEET_W,(st.clientHeight-24)/SHEET_H));
   st.style.setProperty("--k",(k*Z).toFixed(4));st.classList.toggle("zoomed",Z>1);const b=$("pvfit");b.style.display=Z>1?"block":"none";b.textContent=Math.round(Z*100)+"% \u00B7 Fit"};
  new ResizeObserver(fit).observe(st);fit();
  st.addEventListener("wheel",e=>{if(!e.ctrlKey)return;e.preventDefault();Z=Math.min(4,Math.max(1,Z*(e.deltaY<0?1.1:.9)));fit()},{passive:false});

@@ -106,19 +106,22 @@ export default function CabBill() {
     const items = []
     if (tab === 'single') {
       items.push(
-        { group: 'This bill', label: 'PDF', desc: 'A4 document, ready to print or send', icon: 'file', run: () => dlBill('pdf') },
-        { group: 'This bill', label: 'Word', desc: 'Editable .docx file', icon: 'file', run: () => dlBill('docx') },
-        { group: 'This bill', label: 'Image (PNG)', desc: 'The A4 page as a picture', icon: 'file', run: () => dlPng() },
+        { fmt: 'pdf', label: 'PDF', icon: 'file', run: () => dlBill('pdf') },
+        { fmt: 'word', label: 'Word', icon: 'file', run: () => dlBill('docx') },
+        { label: 'Image (PNG)', icon: 'image', run: () => dlPng() },
       )
     }
     if (records.length) {
-      const g = `All ${records.length} created bills`
-      items.push(
-        { group: g, label: 'PDFs (ZIP)', desc: 'One PDF per bill in one ZIP file', icon: 'zip', run: () => downloadZip(records, 'pdf', logo, `cab-bills-pdf-${Date.now()}.zip`) },
-        { group: g, label: 'Word files (ZIP)', desc: 'One .docx per bill in one ZIP file', icon: 'zip', run: () => downloadZip(records, 'docx', logo, `cab-bills-docx-${Date.now()}.zip`) },
+            items.push(
+        { label: 'All PDFs (ZIP)', icon: 'zip', run: () => downloadZip(records, 'pdf', logo, `cab-bills-pdf-${Date.now()}.zip`) },
+        { label: 'All Word files (ZIP)', icon: 'zip', run: () => downloadZip(records, 'docx', logo, `cab-bills-docx-${Date.now()}.zip`) },
       )
     }
-    return { downloads: items }
+    // the file name the single bill will get, editable in place (it is the bill's File name field)
+    const fileName = tab === 'single'
+      ? { value: bill.fileName.trim() || (bill.rideId.trim() ? fileBase : ''), placeholder: 'CAB_RECEIPT_<Ride ID>', set: (v) => setBill((b) => ({ ...b, fileName: v })) }
+      : null
+    return { downloads: items, fileName }
   }, { bare: true })
 
   // What the preview pane shows and what its buttons act on.
@@ -148,8 +151,8 @@ export default function CabBill() {
               <button type="button" className="ws-ib" disabled={editIdx <= 0} onClick={() => goEntry(-1)} aria-label="Previous bill" title="Previous bill"><Chev dir="l" /></button>
             )}
             <select value="rapido" onChange={(e) => switchBill(e.target.value)} aria-label="Bill type">
-              <option value="rapido">Rapido bill</option>
-              <option value="uber">Uber bill</option>
+              <option value="rapido">Rapido</option>
+              <option value="uber">Uber</option>
             </select>
             {editIdx >= 0 && (
               <>

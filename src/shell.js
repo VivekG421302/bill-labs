@@ -8,7 +8,7 @@ export function usePage(get, opts = {}) {
   useEffect(() => {
     const BL = window.BillLabs
     if (!BL) return undefined
-    BL.page({ downloads: () => ref.current().downloads, bare: !!opts.bare })
+    BL.page({ downloads: () => ref.current().downloads, fileName: () => ref.current().fileName || null, bare: !!opts.bare })
     return () => BL.page({})
   }, [])
 }

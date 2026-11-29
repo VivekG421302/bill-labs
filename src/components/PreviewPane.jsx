@@ -22,7 +22,7 @@ export default function PreviewPane({ bill, logo, disabled, onOpen, onPrint, onD
   useEffect(() => {
     const el = box.current
     const measure = () => {
-      setFit(Math.max(120, Math.min(el.clientWidth - 76, (el.clientHeight - 24) * (PAGE.w / PAGE.h))))
+      setFit(Math.max(120, Math.min(el.clientWidth - 24, (el.clientHeight - 24) * (PAGE.w / PAGE.h))))
     }
     measure()
     const ro = new ResizeObserver(measure)

@@ -61,9 +61,9 @@
 
   /* ---------------------------------------------------------------- pages */
   var PAGES = [
-    { id: "rapido", label: "Rapido bill", href: ROOT, icon: "car" },
-    { id: "uber", label: "Uber bill", href: ROOT + "uber-bill/", icon: "pin", up: "rapido" },
-    { id: "petrol", label: "Petrol bill", href: ROOT + "petrol-bill/", icon: "fuel", up: "rapido" }
+    { id: "rapido", label: "Rapido", href: ROOT, icon: "car" },
+    { id: "uber", label: "Uber", href: ROOT + "uber-bill/", icon: "pin", up: "rapido" },
+    { id: "petrol", label: "Petrol", href: ROOT + "petrol-bill/", icon: "fuel", up: "rapido" }
   ];
   function current() {
     var p = location.pathname;
@@ -188,6 +188,9 @@
     '.bl-dlg input[type=range]{display:block;width:100%;margin:6px 0 0;padding:0;border:0;background:none;accent-color:var(--bl-acc);height:24px}',
     '.bl-opt{display:flex;align-items:center;justify-content:flex-start;gap:14px;width:100%;margin:0 0 8px;padding:12px 14px;border:1px solid var(--bl-line);border-radius:12px;background:var(--bl-field);color:var(--bl-ink);font:inherit;text-align:left;cursor:pointer}',
     '.bl-opt:hover:not(:disabled){border-color:var(--bl-acc)}.bl-opt:disabled{opacity:.5;cursor:default}',
+    '.bl-fname{display:block;width:100%;height:46px;padding:0 14px;border:1px solid var(--bl-line);border-radius:12px;background:var(--bl-field);color:var(--bl-ink);font:inherit;font-size:15px;font-weight:600}.bl-fname:focus{outline:2px solid var(--bl-acc);outline-offset:1px}',
+    '.bl-fmts{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}.bl-fmts .bl-opt{margin:0;flex-direction:column;gap:8px;padding:14px 10px;justify-content:center}.bl-fmts .bl-opt b{font-size:14px}',
+    '.bl-f-pdf{color:#e5484d!important}.bl-f-word{color:#3b82f6!important}.bl-f-image{color:#30a46c!important}',
     '.bl-oi{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:10px;background:var(--bl-hover);color:var(--bl-acc);flex:none}',
     '.bl-ot{display:flex;flex-direction:column;gap:2px;min-width:0}.bl-ot b{font-size:15px}.bl-ot small{font-size:12.5px;color:var(--bl-mut);line-height:1.4}',
     '.bl-empty{margin:16px 0 4px;color:var(--bl-mut)}',
@@ -346,20 +349,28 @@
   }
 
   /* ---------------------------------------------------------------- Download window */
+  var fnCfg = null;
   function openDownloads() {
     var raw = typeof cfg.downloads === "function" ? cfg.downloads() : cfg.downloads;
     dlItems = (raw || []).filter(Boolean);
-    var b = $("#bl-dlx-b"), h = '<p class="bl-note" style="margin-top:12px">Which format do you want?</p>';
-    if (!dlItems.length) h += '<p class="bl-empty">Nothing to download on this page yet.</p>';
-    var last = null;
+    fnCfg = typeof cfg.fileName === "function" ? cfg.fileName() : null;
+    var b = $("#bl-dlx-b"), h = "", fmts = "", other = "";
     dlItems.forEach(function (it, i) {
-      var g = it.group || "";
-      if (g !== last) { h += g ? '<div class="bl-sec2">' + esc(g) + "</div>" : ""; last = g; }
-      h += '<button class="bl-opt" type="button" data-bl="dl" data-i="' + i + '"' + (it.disabled ? " disabled" : "") + '><span class="bl-oi">' + ic(it.icon || "file") + '</span><span class="bl-ot"><b>' + esc(it.label) + "</b>" + (it.desc ? "<small>" + esc(it.desc) + "</small>" : "") + "</span></button>";
+      var dis = it.disabled ? " disabled" : "";
+      if (it.fmt) {
+        fmts += '<button class="bl-opt bl-fmt" type="button" data-bl="dl" data-i="' + i + '"' + dis + '><span class="bl-oi bl-f-' + esc(it.fmt) + '">' + ic(it.icon || "file") + "</span><b>" + esc(it.short || it.label) + "</b></button>";
+      } else {
+        other += '<button class="bl-opt" type="button" data-bl="dl" data-i="' + i + '"' + dis + '><span class="bl-oi">' + ic(it.icon || "file") + '</span><span class="bl-ot"><b>' + esc(it.label) + "</b></span></button>";
+      }
     });
+    if (fnCfg) h += '<div class="bl-sec2">File name</div><input id="bl-fname" class="bl-fname" type="text" autocomplete="off" spellcheck="false" value="' + esc(fnCfg.value || "") + '" placeholder="' + esc(fnCfg.placeholder || "File name") + '" aria-label="File name">';
+    if (fmts) h += '<div class="bl-sec2">Download formats</div><div class="bl-fmts">' + fmts + "</div>";
+    if (other) h += '<div class="bl-sec2">Other options</div>' + other;
+    if (!dlItems.length) h += '<p class="bl-empty">Nothing to download on this page yet.</p>';
     h += '<div class="bl-msg" id="bl-dmsg" role="status"></div>';
     b.innerHTML = h; openDlg(dlDl);
   }
+  D.addEventListener("input", function (e) { if (e.target && e.target.id === "bl-fname" && fnCfg && fnCfg.set) fnCfg.set(e.target.value); });
   async function runDownload(i) {
     var it = dlItems[i]; if (!it || !it.run) return;
     var msg = $("#bl-dmsg"), btns = dlDl.querySelectorAll(".bl-opt");
