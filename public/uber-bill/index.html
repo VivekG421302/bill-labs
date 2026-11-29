@@ -897,7 +897,19 @@ if(logoRaw0)loadLogo(logoRaw0,true);
   const view="@page{size:A4;margin:0}body{margin:0;background:#e6e9ee}@media screen{.rcw{display:block!important}.sheet{margin:16px auto!important;box-shadow:0 2px 10px rgba(0,0,0,.3)}}"+
    "@media print{body{background:#fff}.rcw{display:block!important}.sheet{box-shadow:none!important;margin:0!important;zoom:.833}.sheet,.sheet *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}";
   const html=printDoc(true).replace(PRINT_CSS,view);w.document.open();w.document.write(html);w.document.close()};
- $("wstype").onchange=e=>{if(e.target.value==="rapido")location.href=(window.BillLabs&&window.BillLabs.root)||"../"};
+ /* inputs both bill types share (same storage entry as src/cab/shared.js) */
+ const SK="billlabs.shared",SEEN="billlabs.shared.seen.uber";
+ const toShared=()=>{try{const f=formData(),old=(JSON.parse(localStorage.getItem(SK)||"null")||{}).d||{},m={...old};
+  const nx={name:f.rider,driver:f.driver,plate:f.plate,price:f.fare,from:f.paddr,to:f.daddr,when:f.date?f.date+"T"+(f.time||"00:00"):""};
+  Object.entries(nx).forEach(([k,v])=>{if(String(v||"").trim())m[k]=String(v).trim()});
+  localStorage.setItem(SK,JSON.stringify({src:"uber",ts:Date.now(),d:m}))}catch(e){}};
+ const fromShared=()=>{try{const s=JSON.parse(localStorage.getItem(SK)||"null");
+  if(!s||s.src!=="rapido"||s.ts<=+(localStorage.getItem(SEEN)||0))return;localStorage.setItem(SEEN,String(s.ts));
+  const d=s.d||{},set=(id,v)=>{if(v){$(id).value=v;$(id).dispatchEvent(new Event("input"))}};
+  set("rider",d.name);set("driver",d.driver);set("plate",d.plate);set("fare",String(d.price||"").replace(/[^\d.]/g,""));set("paddr",d.from);set("daddr",d.to);
+  if(d.when){const[a,b]=d.when.split("T");set("date",a);set("time",b)}}catch(e){}};
+ fromShared();
+ $("wstype").onchange=e=>{if(e.target.value==="rapido"){toShared();location.href=(window.BillLabs&&window.BillLabs.root)||"../"}};
 })();
 </script>
 </body>

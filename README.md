@@ -1,12 +1,12 @@
 # Bill Labs
 
-React + Vite app in two parts:
+React + Vite app. It opens straight into the **Rapido** bill workspace.
 
-- **Cabs** (`/#/cabs`)
-  - **Rapido** (`/#/cabs/rapido`, old `/#/cab-bill` redirects here): start screen with a CSV drop zone and a single create card; Single and Bulk modes; download PDF or Word, ZIP of all.
-  - **Uber** (`/uber-bill/`): ride receipt generator (route map, driver, fare, CSV bulk, print / save as PDF), a standalone page in `public/uber-bill`.
-- **Bills** (`/#/bills`)
-  - **Petrol bill** (`/petrol-bill/`): the petrol pump bill printer, kept unchanged in `public/petrol-bill`.
+- **Workspace layout** (Rapido and Uber): work area on the left with its own header (menu, bill type switch, previous / next bill in bulk), full-height A4 preview on the right with open in new tab, print and download. Ctrl + scroll zooms the preview.
+- **Rapido** (`/`): start screen with CSV drop zone and single create card; Single and Bulk; PDF, Word, PNG, ZIP of all PDFs / Word files.
+- **Uber** (`/uber-bill/`): standalone page in `public/uber-bill`, same layout; single and bulk CSV, route map, PDF and Word.
+- **Petrol bill** (`/petrol-bill/`): unchanged page in `public/petrol-bill`, reachable from the menu.
+- Switching the bill type carries the shared inputs (name, driver, plate, date and time, price, from, to) over (`src/cab/shared.js`).
 
 ## Run
 

@@ -10,6 +10,7 @@ import { friendly, usePage } from '../shell.js'
 import { templateCsv } from '../cab/csv.js'
 import { downloadPng, openPdfTab, printPdf } from '../cab/preview.js'
 import { UBER_URL } from '../links.js'
+import { readShared, writeShared } from '../cab/shared.js'
 import { useStored } from '../cab/store.js'
 
 function useWide(q = '(min-width: 1000px)') {
@@ -128,7 +129,12 @@ export default function CabBill() {
     setMsg('')
     try { await fn(shown.bill, logo) } catch (e) { console.error(e); setMsg('Could not make the file. Please try again.') }
   }
-  const switchBill = (v) => { if (v === 'uber') window.location.href = UBER_URL }
+  const switchBill = (v) => { if (v === 'uber') { writeShared(bill); window.location.href = UBER_URL } }
+  // Coming from the Uber page: its inputs fill this form.
+  useEffect(() => {
+    const f = readShared()
+    if (f) { setBill((b) => ({ ...b, ...f })); setTab('single') }
+  }, [])
 
   return (
     <div className={`ws ${showPrev ? '' : 'ws-noprev'} ${mobPrev ? 'ws-mobprev' : ''}`}>
