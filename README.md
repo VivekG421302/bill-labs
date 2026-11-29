@@ -1,10 +1,12 @@
 # Bill Labs
 
-React + Vite app with two tools:
+React + Vite app in two parts:
 
-- **Cab bill** (`/#/cab-bill`): fill one bill in a form, or create many from a CSV. Download each as PDF or Word, preview it, and manage the created list.
-- **Petrol bill** (`/petrol-bill/`): the existing petrol pump bill printer, kept unchanged in `public/petrol-bill`.
-- **Uber bill** (`/uber-bill/`): ride receipt generator (route map, driver, fare, CSV bulk, print / save as PDF), a standalone page in `public/uber-bill`.
+- **Cabs** (`/#/cabs`)
+  - **Rapido** (`/#/cabs/rapido`, old `/#/cab-bill` redirects here): start screen with a CSV drop zone and a single create card; Single and Bulk modes; download PDF or Word, ZIP of all.
+  - **Uber** (`/uber-bill/`): ride receipt generator (route map, driver, fare, CSV bulk, print / save as PDF), a standalone page in `public/uber-bill`.
+- **Bills** (`/#/bills`)
+  - **Petrol bill** (`/petrol-bill/`): the petrol pump bill printer, kept unchanged in `public/petrol-bill`.
 
 ## Run
 
