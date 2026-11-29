@@ -1,6 +1,8 @@
 import { Suspense, lazy } from 'react'
 import { Route, Routes } from 'react-router-dom'
+import { Navigate } from 'react-router-dom'
 import Home from './pages/Home.jsx'
+import Hub from './pages/Hub.jsx'
 
 // The cab bill tool (PDF/Word engines, fonts) loads only when it is opened.
 const CabBill = lazy(() => import('./pages/CabBill.jsx'))
@@ -14,7 +16,10 @@ export default function App() {
         <Suspense fallback={<p className="muted">Loading…</p>}>
           <Routes>
             <Route path="/" element={<Home />} />
-            <Route path="/cab-bill" element={<CabBill />} />
+            <Route path="/cabs" element={<Hub kind="cabs" />} />
+            <Route path="/cabs/rapido" element={<CabBill />} />
+            <Route path="/bills" element={<Hub kind="bills" />} />
+            <Route path="/cab-bill" element={<Navigate to="/cabs/rapido" replace />} />
             <Route path="*" element={<Home />} />
           </Routes>
         </Suspense>

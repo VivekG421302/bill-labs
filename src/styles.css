@@ -197,3 +197,6 @@ code { background: var(--code); padding: 0.05rem 0.35rem; border-radius: 4px; fo
 
 /* Desktop live preview: scale the whole A4 page to fit the window height. */
 .sticky .pdfview-canvas { width: auto; max-width: 100%; max-height: calc(100dvh - 8.5rem); margin: 0 auto; }
+
+.hero-sm { padding-bottom: 1rem; }
+.hero-sm h1 { max-width: none; font-size: clamp(1.8rem, 5vw, 2.6rem); }

@@ -118,7 +118,7 @@ export default function CabBill() {
 
   return (
     <section className="cab">
-      <h1>Cab bill</h1>
+      <h1>Rapido bill</h1>
       {(logoErr || recErr) && <p className="error" role="alert">{logoErr || recErr}</p>}
 
       <LogoPanel logo={logo} setLogo={setLogo} />

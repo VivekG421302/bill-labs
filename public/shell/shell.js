@@ -62,15 +62,20 @@
   /* ---------------------------------------------------------------- pages */
   var PAGES = [
     { id: "home", label: "Home", href: ROOT, icon: "home" },
-    { id: "cab", label: "Cab bill", href: ROOT + "#/cab-bill", icon: "car" },
-    { id: "petrol", label: "Petrol bill", href: ROOT + "petrol-bill/", icon: "fuel" },
-    { id: "uber", label: "Uber bill", href: ROOT + "uber-bill/", icon: "pin" }
+    { id: "cabs", label: "Cabs", href: ROOT + "#/cabs", icon: "car", up: "home" },
+    { id: "rapido", label: "Rapido", href: ROOT + "#/cabs/rapido", icon: "car", up: "cabs", sub: true },
+    { id: "uber", label: "Uber", href: ROOT + "uber-bill/", icon: "pin", up: "cabs", sub: true },
+    { id: "bills", label: "Bills", href: ROOT + "#/bills", icon: "file", up: "home" },
+    { id: "petrol", label: "Petrol bill", href: ROOT + "petrol-bill/", icon: "fuel", up: "bills", sub: true }
   ];
   function current() {
-    var p = location.pathname;
+    var p = location.pathname, h = location.hash;
     if (/\/petrol-bill\//.test(p)) return "petrol";
     if (/\/uber-bill\//.test(p)) return "uber";
-    return /^#\/cab-bill/.test(location.hash) ? "cab" : "home";
+    if (/^#\/(cabs\/rapido|cab-bill)/.test(h)) return "rapido";
+    if (/^#\/cabs/.test(h)) return "cabs";
+    if (/^#\/bills/.test(h)) return "bills";
+    return "home";
   }
   var cfg = {};                 // what the page offers (see BillLabs.page)
 
@@ -169,7 +174,7 @@
     '.bl-item{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;margin:0;padding:8px 10px;border:0;border-radius:10px;background:transparent;color:var(--bl-ink);font:inherit;font-size:15px;text-align:left;text-decoration:none;cursor:pointer}',
     '.bl-item:hover{background:var(--bl-hover)}.bl-item.on{background:var(--bl-hover);font-weight:700;box-shadow:inset 3px 0 0 var(--bl-acc)}',
     '.bl-item.static{cursor:default}.bl-item.static:hover{background:transparent}.bl-item.ok .bl-ic{color:var(--bl-ok)}',
-    '.bl-item>span:nth-child(2){flex:1}',
+    '.bl-item>span:nth-child(2){flex:1}.bl-item.sub{margin-left:18px;width:calc(100% - 18px);min-height:40px;font-size:14px}',
     '.bl-sw{position:relative;width:40px;height:22px;border-radius:99px;background:var(--bl-line);flex:none!important}.bl-sw i{position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .15s}.bl-sw.on{background:var(--bl-ok)}.bl-sw.on i{transform:translateX(18px)}',
     '.bl-hint{margin:2px 10px 6px 46px;font-size:13px;color:var(--bl-mut)}.bl-hint[hidden]{display:none}',
     /* dialogs */
@@ -239,10 +244,10 @@
 
   function renderBar() {
     if (!bar) return;
-    var cur = current(), pg = PAGES.filter(function (p) { return p.id === cur; })[0];
+    var cur = current(), pg = PAGES.filter(function (p) { return p.id === cur; })[0], up = PAGES.filter(function (p) { return p.id === pg.up; })[0] || PAGES[0];
     $("#bl-left").innerHTML = cur === "home"
       ? '<a class="bl-brand" href="' + ROOT + '" aria-label="Bill Labs home">' + BRAND + '<span>Bill Labs</span></a>'
-      : '<a class="bl-back" href="' + ROOT + '" aria-label="Back to home">' + ic("back") + '<span>Home</span></a><span class="bl-sep"></span><span class="bl-title">' + ic(pg.icon, 18) + '<span>' + esc(cfg.title || pg.label) + '</span></span>';
+      : '<a class="bl-back" href="' + up.href + '" aria-label="Back to ' + esc(up.label) + '">' + ic("back") + '<span>' + esc(up.label) + '</span></a><span class="bl-sep"></span><span class="bl-title">' + ic(pg.icon, 18) + '<span>' + esc(cfg.title || pg.label) + '</span></span>';
     $("#bl-dl").hidden = !cfg.downloads;
   }
 
@@ -258,7 +263,7 @@
     var cur = current(), dark = H.dataset.theme === "dark", h = "";
     h += '<div class="bl-side-h"><span class="bl-side-t">Menu</span><button class="bl-ib" type="button" data-bl="close" aria-label="Close menu">' + ic("close") + '</button></div><div class="bl-side-b">';
     h += '<div class="bl-sec">Pages</div>';
-    PAGES.forEach(function (p) { h += '<a class="bl-item' + (p.id === cur ? " on" : "") + '" href="' + p.href + '"' + (p.id === cur ? ' aria-current="page"' : "") + ">" + ic(p.icon) + "<span>" + p.label + "</span></a>"; });
+    PAGES.forEach(function (p) { h += '<a class="bl-item' + (p.sub ? " sub" : "") + (p.id === cur ? " on" : "") + '" href="' + p.href + '"' + (p.id === cur ? ' aria-current="page"' : "") + ">" + ic(p.icon) + "<span>" + p.label + "</span></a>"; });
     if (cfg.menu && cfg.menu.length) {
       h += '<div class="bl-sec">This page</div>';
       cfg.menu.forEach(function (m, i) { h += '<button class="bl-item" type="button" data-bl="pm" data-i="' + i + '">' + ic(m.icon || "help") + "<span>" + esc(m.label) + "</span></button>"; });
