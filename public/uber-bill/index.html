@@ -132,7 +132,7 @@ details.sec[open]{padding-bottom:10px}
 }
 
 /* ---- workspace layout: form on the left (with its own header), A4 preview on the right ---- */
-.app{position:fixed;inset:0;min-height:0;grid-template-columns:minmax(440px,5fr) minmax(0,6fr)}
+.app{position:fixed;inset:0;min-height:0;grid-template-columns:minmax(0,1fr) min(calc((100dvh - 24px)*.7727 + 76px),55vw)}
 .app.noprev{grid-template-columns:minmax(0,1fr)}.app.noprev .stagewrap{display:none}
 .panel{position:static;max-height:none;height:100%;overflow:auto;padding-top:0}
 .ws-head{position:sticky;top:0;z-index:8;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin:0 -18px 12px;padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top));background:var(--ui-panel);border-bottom:1px solid var(--ui-line)}
@@ -146,13 +146,13 @@ details.sec[open]{padding-bottom:10px}
 .panel h1{margin-top:4px}
 .stagewrap{position:relative;min-width:0;height:100%;background:#e6e9ee}
 :root[data-theme=dark] .stagewrap{background:#2a2f3a}
-.stage{position:absolute;inset:0;display:flex;padding:12px;overflow:auto}
+.stage{position:absolute;inset:0;display:flex;padding:12px 64px 12px 12px;overflow:auto}
 .app .stage .rcw.cur{margin:auto;flex:none;zoom:var(--k,1)}
 .app .stage .sheet{margin:0;box-shadow:0 2px 10px rgba(0,0,0,.3)}
 .stage.zoomed{cursor:grab}
 .pvb{position:absolute;border-radius:999px;width:46px;height:46px;box-shadow:0 2px 8px rgba(0,0,0,.25);z-index:5}
-#pvopen{top:14px;left:14px}#pvclose{top:14px;right:14px;display:none}
-#pvprint{right:16px;bottom:74px}#pvdl{right:16px;bottom:16px;background:#f0a919;border-color:#f0a919;color:#2a1c00}
+#pvopen{top:14px;right:9px}#pvclose{top:68px;right:9px;display:none}
+#pvprint{right:9px;bottom:74px}#pvdl{right:9px;bottom:16px;background:#f0a919;border-color:#f0a919;color:#2a1c00}
 #pvfit{position:absolute;left:14px;bottom:16px;z-index:5;display:none;margin:0;font-size:12px;padding:5px 10px;border-radius:999px;background:var(--ui-panel);color:var(--ui-ink);border:1px solid var(--ui-line)}
 @media (max-width:899px){
   .app{grid-template-columns:minmax(0,1fr)}
@@ -881,7 +881,7 @@ if(logoRaw0)loadLogo(logoRaw0,true);
  $("wstoggle").onclick=()=>app.classList.toggle(mobile()?"mobprev":"noprev");
  $("pvclose").onclick=()=>app.classList.remove("mobprev");
  let Z=1;
- const fit=()=>{const k=Math.max(.1,Math.min((st.clientWidth-24)/SHEET_W,(st.clientHeight-24)/SHEET_H));
+ const fit=()=>{const k=Math.max(.1,Math.min((st.clientWidth-76)/SHEET_W,(st.clientHeight-24)/SHEET_H));
   st.style.setProperty("--k",(k*Z).toFixed(4));st.classList.toggle("zoomed",Z>1);const b=$("pvfit");b.style.display=Z>1?"block":"none";b.textContent=Math.round(Z*100)+"% \u00B7 Fit"};
  new ResizeObserver(fit).observe(st);fit();
  st.addEventListener("wheel",e=>{if(!e.ctrlKey)return;e.preventDefault();Z=Math.min(4,Math.max(1,Z*(e.deltaY<0?1.1:.9)));fit()},{passive:false});
