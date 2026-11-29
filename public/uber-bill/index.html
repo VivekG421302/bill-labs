@@ -706,6 +706,72 @@ async function zipPdfs(list){
   }finally{host.remove()}
   const a=document.createElement("a"),u=URL.createObjectURL(makeZip(files));
   a.href=u;a.download="uber-receipts-pdf.zip";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+/* ---- every receipt as an editable Word file (.docx): real text, logo/icons/map as pictures (writer in word.js) ---- */
+let wordP=null;
+const loadWord=()=>window.UberDocx?Promise.resolve():(wordP||(wordP=new Promise((res,rej)=>{const sc=document.createElement("script");sc.src=new URL("word.js",location.href).href;sc.onload=res;sc.onerror=()=>{wordP=null;rej(new Error("The Word export could not be loaded. Check the connection and try again."))};document.head.appendChild(sc)})));
+const DOCX_MIME="application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+const SVGNS=' xmlns="http://www.w3.org/2000/svg" ';
+const ICON_Q='<svg'+SVGNS+'width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="8" fill="#545454"/><path d="M6.9 7.2a2.2 2.2 0 1 1 3.4 1.8c-.7.5-1.1.8-1.1 1.6" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><circle cx="9.2" cy="12.9" r=".95" fill="#fff"/></svg>';
+const ICON_DOT_A='<svg'+SVGNS+'width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="9" fill="#000"/><circle cx="9" cy="9" r="3" fill="#fff"/></svg>';
+const ICON_DOT_B='<svg'+SVGNS+'width="18" height="18" viewBox="0 0 18 18"><rect width="18" height="18" fill="#000"/><rect x="6.25" y="6.25" width="5.5" height="5.5" fill="#fff"/></svg>';
+function dataBytes(u){const m=/^data:([^;,]*)(;base64)?,([\s\S]*)$/.exec(u);if(!m)return null;
+  const raw=m[2]?atob(m[3]):decodeURIComponent(m[3]),b=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)b[i]=raw.charCodeAt(i);
+  return{bytes:b,type:/jpe?g/i.test(m[1])?"jpeg":/png/i.test(m[1])?"png":""}}
+const loadImg=u=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error("Picture could not be read"));i.src=u});
+async function canvasPng(cv){const b=await new Promise(r=>cv.toBlob(r,"image/png"));if(!b)throw new Error("Picture could not be saved");return{bytes:new Uint8Array(await b.arrayBuffer()),type:"png"}}
+async function svgPng(svg,w,h,sc=4){const im=await loadImg("data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg));
+  const cv=document.createElement("canvas");cv.width=Math.round(w*sc);cv.height=Math.round(h*sc);cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);return canvasPng(cv)}
+async function elPng(el,css,w,h,sc=2){ // a piece of the receipt (the map) as a PNG with its rounded corners
+  const x=new XMLSerializer().serializeToString(el),st=css.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml" style="width:${w}px;height:${h}px"><style>${st}</style>${x}</div></foreignObject></svg>`;
+  const im=await loadImg("data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg)),cv=document.createElement("canvas");cv.width=w*sc;cv.height=h*sc;
+  cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);return canvasPng(cv)}
+async function wordIcons(){
+  const car=dataBytes((/src="([^"]+)"/.exec(CAR)||[])[1]||"");
+  return{cash:await svgPng(CASH.replace("<svg ","<svg"+SVGNS),36,26.4),car:car||await svgPng('<svg'+SVGNS+'width="56" height="35"></svg>',56,35,1),
+    q:await svgPng(ICON_Q,18,18),dotA:await svgPng(ICON_DOT_A,18,18),dotB:await svgPng(ICON_DOT_B,18,18)}}
+async function wordLogo(){
+  if(!logoData||!LC.w)return null;
+  let b=dataBytes(logoData);
+  if(!b||!b.type){const im=await loadImg(logoData),cv=document.createElement("canvas");cv.width=im.naturalWidth||im.width;cv.height=im.naturalHeight||im.height;cv.getContext("2d").drawImage(im,0,0);b=await canvasPng(cv)}
+  return{bytes:b.bytes,type:b.type,w:LC.w,h:LC.h,x:LC.x,y:LC.y}}
+// the same words, dates and money as receipt(), as a plain object for the Word writer
+function docModel(d,f,extra){
+  const cur=f.cur||"",fare=parseFloat(d.fare)||0,fee=parseFloat(d.fee)||0,total=fare+fee;
+  const p=dparts(d.date),dateStr=p.m?`${MON[p.m-1]} ${p.d}, ${p.y}`:"",dShort=p.m?`${p.m}/${p.d}/${String(p.y).slice(2)}`:"";
+  const title=(f.greeting||"").replace("{name}",d.rider||"");
+  return{docTitle:("Uber receipt "+dateStr).trim(),dateLine:dateStr,timeLine:t12(d.time),title,subtitle:(f.subtitle||"").replace("{period}",period(d.time)),
+    total:money(total,cur),feeLabel:f.feeLabel,fee:money(fee,cur),feeUrl:okUrl(f.feeUrl)?String(f.feeUrl).trim():"",fareLabel:f.fareLabel,fare:money(fare,cur),
+    payMethod:d.pay,payDate:(dShort+" "+t12(d.paytime)).trim(),pay:money(total,cur),notice:f.notice,vehicle:d.vehicle,tripInfo:`${d.km} kilometres, ${d.min} minutes`,plate:d.plate,
+    pTime:t12(d.ptime),pAddr:d.paddr,dTime:t12(d.dtime),dAddr:d.daddr,driver:d.driver,rating:d.rating,histQ:f.histQ,histLink:f.histLink,histUrl:okUrl(f.histUrl)?String(f.histUrl).trim():"",
+    footer:f.footer,brandText:f.brandText,...extra}}
+function saveBlob(blob,name){const a=document.createElement("a"),u=URL.createObjectURL(blob);a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+async function wordExport(list,asZip){
+  const say=t=>{const m=document.getElementById("bl-dmsg");if(m)m.textContent=t};
+  say("Preparing Word export\u2026");await loadWord();
+  say("Finding route maps\u2026");
+  while(busy)await sleep(200);
+  await ensureRoutes(list);while(busy)await sleep(200);
+  const f=fixed(),css=cssAll()+"\n.sheet{margin:0!important;box-shadow:none!important}";
+  const icons=await wordIcons(),logo=await wordLogo();
+  const host=document.createElement("div");host.className="mlsnap";host.style.cssText=`position:fixed;left:-99999px;top:0;width:${SHEET_W}px`;document.body.appendChild(host);
+  const files=[],used=new Set();
+  try{
+    for(let i=0;i<list.length;i++){
+      say(list.length>1?`Making Word file ${i+1} of ${list.length}\u2026`:"Making the Word file\u2026");
+      host.innerHTML=receipt(list[i],f);await inlineImgs(host);
+      let map=null,mapText="Route map";
+      const el=host.querySelector(".mapbox,img.map");
+      if(el){try{map=await elPng(el,css,408,417)}catch(e){map=null}}
+      else{const ph=host.querySelector("div.map");if(ph)mapText=ph.textContent.trim()||mapText}
+      const parts=window.UberDocx.build(docModel(list[i],f,{icons,logo,map,mapText}));
+      const base=receiptFileName(list[i],used);used.add(base);
+      files.push({name:base+".docx",blob:makeZip(parts)});
+      await sleep(0)}
+  }finally{host.remove()}
+  if(files.length===1&&!asZip){const b=await files[0].blob.arrayBuffer();saveBlob(new Blob([b],{type:DOCX_MIME}),files[0].name);return}
+  const out=[];for(const x of files)out.push({name:x.name,data:new Uint8Array(await x.blob.arrayBuffer())});
+  saveBlob(makeZip(out),"uber-receipts-word.zip")}
 (()=>{
  const printOne=()=>printSheets(true);
  window.BillLabs.page({
@@ -714,11 +780,15 @@ async function zipPdfs(list){
   downloads:()=>{
    const many=rows&&rows.length>1,pdf="Opens the print window: choose Save as PDF, paper A4, margins None, tick Background graphics";
    const d=[];
+   const wd="Editable Word file (.docx) with the same layout";
    if(many){const g=`All ${rows.length} receipts`;
     d.push({group:g,label:"PDFs (ZIP)",desc:"One PDF per receipt, all in one ZIP file",icon:"zip",run:()=>zipPdfs(rows)},
+           {group:g,label:"Word files (ZIP)",desc:"One editable .docx per receipt, all in one ZIP file",icon:"zip",run:()=>wordExport(rows,true)},
            {group:g,label:"All in one PDF (print window)",desc:pdf,icon:"file",closeFirst:true,run:()=>$("print").click()},
-           {group:"This receipt",label:`Only this one (${CUR+1} of ${rows.length})`,desc:pdf,icon:"file",closeFirst:true,run:printOne})}
-   else d.push({group:"PDF",label:"Receipt as PDF",desc:pdf,icon:"file",closeFirst:true,run:()=>$("print").click()});
+           {group:"This receipt",label:`Only this one (${CUR+1} of ${rows.length})`,desc:pdf,icon:"file",closeFirst:true,run:printOne},
+           {group:"This receipt",label:`Only this one as Word (${CUR+1} of ${rows.length})`,desc:wd,icon:"file",run:()=>wordExport([rows[CUR]],false)})}
+   else d.push({group:"PDF",label:"Receipt as PDF",desc:pdf,icon:"file",closeFirst:true,run:()=>$("print").click()},
+               {group:"Word",label:"Receipt as Word",desc:wd,icon:"file",run:()=>wordExport([formData()],false)});
    d.push({group:"Bulk create",label:"CSV template",desc:"Spreadsheet with a column for every receipt field",icon:"table",run:()=>{$("tpl").click()}});
    return d}
  });

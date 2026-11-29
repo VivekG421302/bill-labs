@@ -46,7 +46,7 @@ Home, Cab, Petrol and Uber all load the same shell script, so they share one com
 - **Back** goes to the home page (Home shows the Bill Labs brand instead).
 - **Menu** opens a collapsible sidebar on the right: the other pages (current one highlighted), page extras (e.g. "How editing works" on Petrol), the **Dark theme** switch and **Install app**. Close it with the X, a click outside, or Esc.
 - **Printers** opens one window: thermal printer connection (Connect, Disconnect, Forget, **Test print** which prints a small centred ASCII cat to save paper), Darkness / Text sharpness / Pause between bills, and "Print this bill" (thermal or system printer) where the page supports it. A **green dot** on the button means the thermal printer is connected (amber while connecting).
-- **Download** opens a window that asks which format you want. Each page lists what it can make: Petrol PNG, JPEG, PDF, ZIPs of all created bills (PDFs, PNGs or JPEGs) and the CSV template; Cab PDF, Word and ZIPs; Uber PDF (this receipt only, all in one print job, or **PDFs (ZIP)** with one PDF per receipt) and the CSV template.
+- **Download** opens a window that asks which format you want. Each page lists what it can make: Petrol PNG, JPEG, PDF, ZIPs of all created bills (PDFs, PNGs or JPEGs) and the CSV template; Cab PDF, Word and ZIPs; Uber PDF (this receipt only, all in one print job, or **PDFs (ZIP)** with one PDF per receipt), Uber **Word** (one editable .docx, or **Word files (ZIP)** with one .docx per receipt) and the CSV template.
 
 **PDFs (ZIP)** (Uber and Petrol, after a bulk CSV): every bill is drawn as a picture from the same layout as the preview and wrapped in a PDF (Uber: 2 A4 pages per receipt; Petrol: one page at receipt size), then all PDFs go into one ZIP. No library is used and it works offline, but the text inside these PDFs is part of the picture, so it cannot be selected or searched. Cab PDFs are real text PDFs.
 - **Install app** uses the browser's install prompt (`manifest.webmanifest` + `sw.js` at the site root; the Petrol page keeps its own manifest and service worker). On iPhone it explains Share, then Add to Home Screen.
@@ -95,3 +95,7 @@ The logo settings and the created-bills list are kept in the browser's `localSto
 
 ### Limits
 Text is rendered in Latin fonts. Devanagari or other scripts are not supported yet.
+
+## Uber Word export
+
+`public/uber-bill/word.js` writes the .docx by hand (plain WordprocessingML, no library). It uses the same 952 x 1232 px sheet numbers as the on-screen receipt, scaled to A4, so the Word file is two A4 pages with real editable text. The logo, icons and route map are pictures; the booking-fee `?` and **My trips** stay clickable links. Arial is used for text (Uber Move / DM Sans are not on most machines). The file loads only when a Word download is chosen.
