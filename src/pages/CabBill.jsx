@@ -9,7 +9,7 @@ import { downloadOne, downloadText, downloadZip } from '../cab/exporter.js'
 import { friendly, usePage } from '../shell.js'
 import { templateCsv } from '../cab/csv.js'
 import { downloadPng, openPdfTab, printPdf } from '../cab/preview.js'
-import { UBER_URL } from '../links.js'
+import { PETROL_URL, UBER_URL } from '../links.js'
 import { readShared, writeShared } from '../cab/shared.js'
 import { useStored } from '../cab/store.js'
 
@@ -133,7 +133,7 @@ export default function CabBill() {
     setMsg('')
     try { await fn(shown.bill, logo) } catch (e) { console.error(e); setMsg('Could not make the file. Please try again.') }
   }
-  const switchBill = (v) => { if (v === 'uber') { writeShared(bill); window.location.href = UBER_URL } }
+  const switchBill = (v) => { if (v === 'uber') { writeShared(bill); window.location.href = UBER_URL } else if (v === 'petrol') window.location.href = PETROL_URL }
   // Coming from the Uber page: its inputs fill this form.
   useEffect(() => {
     const f = readShared()
@@ -154,6 +154,7 @@ export default function CabBill() {
             <select value="rapido" onChange={(e) => switchBill(e.target.value)} aria-label="Bill type">
               <option value="rapido">Rapido</option>
               <option value="uber">Uber</option>
+              <option value="petrol">Petrol</option>
             </select>
             {editIdx >= 0 && (
               <>
