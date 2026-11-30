@@ -252,3 +252,42 @@ code { background: var(--code); padding: 0.05rem 0.35rem; border-radius: 4px; fo
   .ws-prev { position: fixed; inset: 0; z-index: 40; }
   .ws-work { border-right: 0; }
 }
+
+/* ---------- Bulk table (CSV preview and edit like Excel) ---------- */
+.grid-view { display: flex; flex-direction: column; gap: 0.75rem; max-width: none; }
+.ws-body > .grid-view { max-width: none; }
+.gstats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.5rem; }
+.gstat { position: relative; display: flex; flex-direction: column; gap: 0.1rem; padding: 0.6rem 0.8rem; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+.gstat span { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.gstat b { font-size: 0.95rem; }
+.gbadge { position: absolute; top: -8px; right: -6px; min-width: 22px; height: 22px; padding: 0 6px; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; background: #e5484d; color: #fff; font-size: 0.75rem; font-weight: 700; }
+.gbar { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; justify-content: space-between; }
+.gbar .search { flex: 1 1 200px; min-width: 160px; margin: 0; }
+.gbar .row { flex-wrap: wrap; gap: 0.4rem; }
+.gicon { display: inline-flex; align-items: center; gap: 0.35rem; }
+.gfile { position: relative; cursor: pointer; }
+.gfile input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
+.ghelp { margin: 0; }
+.gdot { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin: 0 0.2rem 0 0.5rem; vertical-align: middle; }
+.gdot.ok, .gbar-st.ok { background: #30a46c; }
+.gdot.bad, .gbar-st.bad { background: #e5484d; }
+.gwrap { overflow: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); max-width: 100%; }
+.grid { border-collapse: separate; border-spacing: 0; width: max-content; min-width: 100%; font-size: 0.85rem; }
+.grid.grid-drop { outline: 2px dashed var(--amber); outline-offset: -4px; }
+.grid th { position: sticky; top: 0; z-index: 2; text-align: left; font-weight: 700; padding: 0.55rem 0.6rem; background: var(--surface); border-bottom: 1px solid var(--line); white-space: nowrap; }
+.grid td { padding: 0; border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); max-width: 170px; height: 38px; }
+.grid td.gw, .grid th.gw { max-width: 260px; min-width: 200px; }
+.grid td:focus-visible { outline: 2px solid var(--amber); outline-offset: -2px; }
+.grow { cursor: pointer; }
+.grow:hover td { background: var(--hover); }
+.grow.bad { cursor: default; }
+.gtxt { display: block; padding: 0.45rem 0.6rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gmiss { box-shadow: inset 0 0 0 2px #e5484d; }
+.gmiss .gtxt { color: #e5484d; font-style: italic; }
+.gedit { width: 100%; height: 100%; min-height: 36px; padding: 0 0.55rem; border: 0; outline: 2px solid var(--amber); outline-offset: -2px; background: var(--field); color: var(--ink); font: inherit; }
+.grid .gst { width: 14px; min-width: 14px; padding: 0; border-right: 0; position: sticky; left: 0; z-index: 1; background: var(--surface); }
+.grid th.gst { z-index: 3; }
+.gbar-st { display: block; width: 6px; height: 100%; min-height: 36px; margin-left: 3px; border-radius: 3px; }
+.grid .gact { white-space: nowrap; padding: 0 0.3rem; text-align: right; border-right: 0; min-width: 76px; }
+.gbtn { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); cursor: pointer; }
+.gbtn:hover { background: var(--hover); color: var(--ink); }

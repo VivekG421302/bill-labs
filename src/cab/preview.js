@@ -17,6 +17,23 @@ export async function openPdfTab(bill, logo) {
 // Opens the print dialog for the generated PDF.
 export async function printPdf(bill, logo) {
   const { bytes } = await renderPreview(bill, logo)
+  printBytes(bytes)
+}
+
+// Every bill in one PDF (one page each) and the print dialog for it.
+export async function printAllPdfs(records, logo, onProgress) {
+  const { PDFDocument } = await import('pdf-lib')
+  const out = await PDFDocument.create()
+  for (let i = 0; i < records.length; i++) {
+    const { bytes } = await renderPreview(records[i].bill, logo)
+    const src = await PDFDocument.load(bytes)
+    ;(await out.copyPages(src, src.getPageIndices())).forEach((pg) => out.addPage(pg))
+    onProgress?.(i + 1, records.length)
+  }
+  printBytes(await out.save())
+}
+
+function printBytes(bytes) {
   const url = pdfUrl(bytes)
   const f = document.createElement('iframe')
   f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden'

@@ -35,6 +35,7 @@ export default function CabBill() {
   const [records, setRecords, recErr] = useStored('billlabs.cab.records', [])
   const [tab, setTab] = useState('start')
   const [pendingCsv, setPendingCsv] = useState(null)
+  const [badRows, setBadRows] = useState([])   // CSV rows that still need fixing (shown red in the bulk table)
   const [drag, setDrag] = useState(false)
   const [showPrev, setShowPrev] = useState(true)
   const [mobPrev, setMobPrev] = useState(false)
@@ -229,7 +230,7 @@ export default function CabBill() {
           </div>
         </div>
       ) : (
-        <BulkPanel logo={logo} records={records} setRecords={setRecords} onPreview={(r) => editRecord(r)} initialFile={pendingCsv} onInitialFile={() => setPendingCsv(null)} />
+        <BulkPanel logo={logo} records={records} setRecords={setRecords} bad={badRows} setBad={setBadRows} onPreview={(r) => editRecord(r)} initialFile={pendingCsv} onInitialFile={() => setPendingCsv(null)} />
       )}
         </div>
       </section>
