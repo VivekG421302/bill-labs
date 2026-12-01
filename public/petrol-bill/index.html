@@ -124,10 +124,36 @@ small{color:var(--mut)}
 .app.noprev .previewcol,.app.noprev .psplit,.app.nowork .editor,.app.nowork .psplit{display:none}
 .editor{height:100%;overflow:auto;padding:0 14px calc(14px + env(safe-area-inset-bottom));border-right:1px solid var(--line)}
 .editor{container-type:inline-size}
-.editor>.ebody{width:100%;max-width:1500px;margin-left:auto;margin-right:auto;display:flex;flex-direction:column}
-.ecol{display:contents}
-/* wide form: main editing column + a narrower side column, so no space is wasted */
-@container (min-width:1040px){.editor>.ebody{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,400px);column-gap:12px;align-items:start}.ecol{display:flex;flex-direction:column;min-width:0}}
+.editor>.ebody{width:100%;max-width:1200px;margin-left:auto;margin-right:auto}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}
+.tabs button{height:44px;font-weight:600;border-radius:10px;background:var(--card)}
+.tabs button.on{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+.chead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}.chead h2{margin:0}
+.acc{height:38px;padding:0 12px 0 14px;border-radius:999px;gap:6px;background:var(--card)}
+.acc .ic{width:16px;height:16px;transition:transform .2s}.acc[aria-expanded=true]{border-color:var(--acc)}.acc[aria-expanded=true] .ic{transform:rotate(180deg)}
+.mainf{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+#other{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);display:grid;gap:12px;align-items:start}
+#other .card{background:var(--bg);margin-bottom:0}.oc{display:flex;flex-direction:column;gap:12px;min-width:0}
+@container (min-width:900px){#other{grid-template-columns:minmax(0,1fr) minmax(300px,380px)}}
+.gstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:12px 0}
+.gstat{position:relative;display:flex;flex-direction:column;gap:2px;padding:8px 12px;background:var(--bg);border:1px solid var(--line);border-radius:10px}
+.gstat span{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}.gstat b{font-size:15px;font-variant-numeric:tabular-nums}
+.gstat.bad b{color:var(--red)}
+.gwrap{overflow:auto;border:1px solid var(--line);border-radius:10px;max-height:calc(100dvh - 360px);min-height:120px}
+.gt{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
+.gt th,.gt td{padding:6px 10px;border-bottom:1px solid var(--line);border-right:1px solid var(--line);text-align:left;white-space:nowrap;background:var(--card)}
+.gt thead th{position:sticky;top:0;z-index:2;background:var(--bg);font-size:12px;color:var(--mut)}
+.gt tbody th{position:sticky;left:0;z-index:1;color:var(--mut);font-weight:600;width:40px;text-align:right}
+.gt td.n{text-align:right;font-variant-numeric:tabular-nums}
+.gt tr.ok td,.gt tr.ok th{background:color-mix(in srgb,var(--green) 11%,var(--card))}
+.gt tr.bad td,.gt tr.bad th{background:color-mix(in srgb,var(--red) 16%,var(--card))}
+.gt tr.sel td,.gt tr.sel th{box-shadow:inset 0 2px 0 var(--acc),inset 0 -2px 0 var(--acc)}
+.gt tbody tr{cursor:pointer}.gt td[data-c]{cursor:cell}
+.gt td .ce{width:100%;min-width:80px;padding:2px 6px;border-radius:5px}
+.gt .ra{padding:2px 6px;text-align:right}
+@media(min-width:900px){.gt .ra{position:sticky;right:0;z-index:1;box-shadow:-6px 0 8px -6px #0006}}.gt .ra .ib{width:30px;height:30px;margin-left:2px}
+.gt .ra .ic{width:16px;height:16px}
+.drop-on{outline:2px dashed var(--acc);outline-offset:-4px}
 .ws-head{order:-1;position:sticky;top:0;z-index:8;display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 -14px 12px;padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top));background:var(--card);border-bottom:1px solid var(--line)}
 .ws-head .wl,.ws-head .wr{display:flex;align-items:center;gap:8px;min-width:0}
 .ws-head button{margin:0;width:40px;height:40px;padding:0;border-radius:10px;background:var(--card);position:relative}
@@ -196,27 +222,31 @@ body.psdrag,body.psdrag *{cursor:col-resize!important;-webkit-user-select:none;u
    <button type="button" id="wstoggle" class="ib" aria-label="Show or hide preview" title="Show or hide the preview (hold on a phone to peek)"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M14 4v16"/></svg></button>
   </div>
  </div>
- <div class="ebody"><div class="ecol">
-<section class="card" style="order:0"><h2>Bill style</h2>
-  <div class="seg"><button class="vb" data-var="small" type="button"><b>Small bill</b><small>Pump printer log: small logo</small></button><button class="vb" data-var="big" type="button"><b>Big bill</b><small>Receipt: big logo</small></button></div>
-  <p class="small" style="margin:8px 0 0">Each style keeps its own rows and settings. New bills, previews, printing and CSV use the style selected here.</p>
- </section>
-<section class="card" style="order:1"><h2>Quick fill</h2>
-  <div class="grid" id="qf"></div>
-  <div class="lsrow"><span class="lt">Line spacing <span class="q" data-tip="Gap between the lines of the bill. Bigger number = more space">?</span></span>
-   <div class="lsc"><button id="lsm" class="ib" type="button" aria-label="Less line spacing"><svg class="ic"><use href="#i-dash"/></svg></button><input id="lsp" type="range" min="0.6" max="2.4" step="0.01"><button id="lsx" class="ib" type="button" aria-label="More line spacing"><svg class="ic"><use href="#i-plus"/></svg></button><b id="lsv"></b></div></div>
-  <div class="bar">
-   <button id="qnow" class="ib" data-tip="Set the Date and Time rows to now"><svg class="ic"><use href="#i-clock"/></svg></button>
-  </div>
- </section>
-<section class="card" style="order:2"><h2>Bill rows</h2>
+ <div class="ebody">
+ <div class="tabs" role="tablist" aria-label="Input mode"><button id="tsingle" role="tab" type="button" class="on" aria-selected="true">Single</button><button id="tbulk" role="tab" type="button" aria-selected="false">Bulk CSV</button></div>
+ <div id="pane-single" role="tabpanel">
+  <section class="card" id="mainc">
+   <div class="chead"><h2>Bill details</h2>
+    <button id="oth" type="button" class="acc" aria-expanded="false" aria-controls="other" data-tip="Style, bill rows, logo, spacing and template"><span>Other fields</span><svg class="ic"><use href="#i-chev"/></svg></button></div>
+   <div class="grid mainf" id="qf"></div>
+   <div class="bar"><button id="qnow" class="tbtn" type="button" data-tip="Set the date and time to now"><svg class="ic"><use href="#i-clock"/></svg><span>Date &amp; time: now</span></button></div>
+   <div id="other" hidden>
+    <div class="oc">
+<section class="card"><h2>Bill rows</h2>
   <div id="rows"></div>
   <div class="split"><button id="addmain" class="main green" data-tip="Add a row"><svg class="ic"><use href="#i-plus"/></svg><span id="addlbl"></span></button>
    <button id="addmenu" class="chev ib green" data-tip="Choose the row type"><svg class="ic"><use href="#i-chev"/></svg></button></div>
   <div id="menu" class="menu" hidden></div>
  </section>
- </div><div class="ecol">
-<section class="card" style="order:3"><h2>Logo &amp; layout</h2>
+    </div><div class="oc">
+<section class="card"><h2>Bill style</h2>
+  <div class="seg"><button class="vb" data-var="small" type="button"><b>Small bill</b><small>Pump printer log: small logo</small></button><button class="vb" data-var="big" type="button"><b>Big bill</b><small>Receipt: big logo</small></button></div>
+  <p class="small" style="margin:8px 0 0">Each style keeps its own rows and settings. New bills, previews, printing and CSV use the style selected here.</p>
+ </section>
+<section class="card"><h2>Line spacing</h2>
+  <div class="lsrow" style="margin-top:0"><div class="lsc"><button id="lsm" class="ib" type="button" aria-label="Less line spacing"><svg class="ic"><use href="#i-dash"/></svg></button><input id="lsp" type="range" min="0.6" max="2.4" step="0.01" aria-label="Line spacing"><button id="lsx" class="ib" type="button" aria-label="More line spacing"><svg class="ic"><use href="#i-plus"/></svg></button><b id="lsv"></b></div></div>
+ </section>
+<section class="card"><h2>Logo &amp; layout</h2>
   <div class="logobox">
    <div class="mini" id="mini"><img id="gimg" class="ghost" alt=""><img id="mimg" alt=""></div>
    <div class="lctl">
@@ -235,8 +265,7 @@ body.psdrag,body.psdrag *{cursor:col-resize!important;-webkit-user-select:none;u
   </div>
   <div class="grid" id="setgrid" style="margin-top:14px"></div>
  </section>
- 
-<section class="card" style="order:4"><h2>Template</h2>
+<section class="card"><h2>Template</h2>
   <div class="bar" style="margin:0">
    <button id="exp" class="ib" data-tip="Export this template as a .json file"><svg class="ic"><use href="#i-down"/></svg></button>
    <button id="imp" class="ib" data-tip="Import a template .json file"><svg class="ic"><use href="#i-upload"/></svg></button>
@@ -244,17 +273,23 @@ body.psdrag,body.psdrag *{cursor:col-resize!important;-webkit-user-select:none;u
    <input id="ifile" type="file" accept=".json" hidden>
   </div>
  </section>
-<section class="card" style="order:5" id="bulk"><h2>Bulk create from CSV</h2>
-  <div class="bar" style="margin:0">
-   <button id="btpl" class="tbtn" data-tip="Download a CSV with a column for every key in your bill rows"><svg class="ic"><use href="#i-down"/></svg><span>Template CSV</span></button>
-   <button id="bup" class="tbtn" data-tip="Upload a CSV: one row creates one bill"><svg class="ic"><use href="#i-upload"/></svg><span>Upload CSV</span></button>
-   <input id="bfile" type="file" accept=".csv,text/csv" hidden>
-  </div>
-  <p class="small">Each CSV row becomes a bill made from the rows above. A column whose header matches a Key (for example <b>Bill No</b>, <b>Vehi.No</b>, <b>Date</b>) fills that row's value. An <b>Amount</b> column also works out Preset, Sale and Volume from the rate. Empty cells keep the value above.</p>
-  <div id="bres"></div>
-  <div id="blist"></div>
- </section>
- </div></div>
+    </div>
+   </div>
+  </section>
+ </div>
+ <div id="pane-bulk" role="tabpanel" hidden>
+  <section class="card" id="bulk"><h2>Bulk create from CSV</h2>
+   <div class="bar" style="margin:0">
+    <button id="bup" class="pri tbtn" type="button" data-tip="Upload a CSV: every row becomes a bill in the table below"><svg class="ic"><use href="#i-upload"/></svg><span>Upload CSV</span></button>
+    <button id="btpl" class="tbtn" type="button" data-tip="Download a CSV with Date, Time, Rate, Amount and a column for every other key"><svg class="ic"><use href="#i-down"/></svg><span>Template CSV</span></button>
+    <input id="bfile" type="file" accept=".csv,text/csv" hidden>
+   </div>
+   <p class="small">Drop a CSV here or press Upload. Rows appear as a table you can edit like a spreadsheet: double-click a cell to change it, click a row to see that bill in the preview. Amount, Rate and Litres stay tied together.</p>
+   <div id="bres"></div>
+   <div id="blist"></div>
+  </section>
+ </div>
+</div>
 </div>
 <div class="previewcol">
  <div class="stage" id="stage"><div id="receipt"></div></div>
@@ -343,9 +378,10 @@ const num=el=>{const n=parseFloat(el.value);return isNaN(n)?0:n};
 const fld=(id,label,tip,attrs)=>`<label><span class="lt">${label}<span class="q" data-tip="${tip}">?</span></span><input id="${id}" ${attrs}></label>`;
 
 // fields
-$("#qf").innerHTML=fld("qr","Petrol rate (Rs./L)","Price of one litre. Stays the same on every bill until you change it","type=number step=0.01 inputmode=decimal")+
+$("#qf").innerHTML=fld("qd","Date","Date printed on the bill","type=date")+fld("qt","Time","Time printed on the bill","type=time step=1")+
  fld("qa","Amount (Rs.)","Money the customer pays. Litres are worked out for you","type=number step=0.01 inputmode=decimal")+
- fld("qv","Litres","Litres given. You can also type litres and the amount is worked out","type=number step=0.01 inputmode=decimal");
+ fld("qv","Litres","Litres given. You can also type litres and the amount is worked out","type=number step=0.01 inputmode=decimal")+
+ fld("qr","Petrol rate (Rs./L)","Price of one litre. Stays the same on every bill until you change it","type=number step=0.01 inputmode=decimal");
 const SET=[["paper","Paper width (mm)","Width of your paper roll, 57 for the 57 mm roll","number",30,100,1],
 ["font","Font size (px)","Text size. Lines too long for the paper shrink automatically","number",8,24,.5],
 ["lh","Line height","Gap between lines. 1 is tight like the original bill","number",.5,2.5,.01],
@@ -468,13 +504,14 @@ function fillReceipt(R,rows,st){
 }
 function renderReceipt(){
  const s=S.s;
- $("#pg").textContent=`@page{size:${s.paper}mm auto;margin:0}@media print{#receipt,.rcpt{width:${s.paper}mm}}`;
- fillReceipt($("#receipt"),S.rows);
+ const sb=selBill(),ps=sb?stOf(sb):s;
+ $("#pg").textContent=`@page{size:${ps.paper}mm auto;margin:0}@media print{#receipt,.rcpt{width:${ps.paper}mm}}`;
+ fillReceipt($("#receipt"),sb?sb.rows:S.rows,sb?ps:undefined);
  $("#lwo").textContent=s.lw+"%";{const d=s.lw-lw0;$("#lcap").textContent=`${((s.paper-2*(s.pad==null?4:s.pad))*s.lw/100).toFixed(1)} mm wide · was ${lw0}%, now ${s.lw}%${d?` (${d>0?"+":""}${d})`:""}`}
  const mi=$("#mimg"),gi=$("#gimg");if(mi.getAttribute("src")!==s.logo)mi.src=gi.src=s.logo||"";mi.style.width=s.lw+"%";gi.style.width=lw0+"%";$("#mini").style.opacity=s.showlogo?1:.3;
  $("#tglogo").classList.toggle("on",!!s.showlogo);$("#tgalign").classList.toggle("on",!!s.align);
 }
-function change(){loadSettings();renderReceipt();save()}
+function change(){loadSettings();renderReceipt();save();syncDT()}
 
 // quick fill
 const pn=v=>parseFloat(String(v==null?"":v).replace(/[^0-9.]/g,"")),f2=x=>String(+x.toFixed(2));
@@ -482,23 +519,42 @@ const rowVal=k=>{const r=S.rows.find(r=>r.t==="kv"&&(r.k||"").trim().toLowerCase
 // the boxes above follow the bill: amount, rate and litres are always tied together
 function calc(){const a=[rowVal("sale"),rowVal("da"),rowVal("preset")].find(x=>x>0),r=[rowVal("rate"),rowVal("r")].find(x=>x>0);
  if(a>0)$("#qa").value=f2(a);if(r>0)$("#qr").value=f2(r);
- const A=num($("#qa")),R=num($("#qr"));$("#qv").value=A>0&&R>0?(A/R).toFixed(2):""}
+ const A=num($("#qa")),R=num($("#qr"));$("#qv").value=A>0&&R>0?(A/R).toFixed(2):"";syncDT()}
 const setKey=(n,v)=>S.rows.forEach(r=>{if(r.t==="kv"&&(r.k||"").trim().toLowerCase()===n)r.v=v});
-function applyFill(){const a=num($("#qa")),r=num($("#qr"));if(!(r>0&&a>0))return;
- setKey("preset","Rs."+(Number.isInteger(a)?a:a.toFixed(2)));setKey("rate","Rs."+r.toFixed(2));
- setKey("sale","Rs."+a.toFixed(2));setKey("volume",(a/r).toFixed(2)+"L");
- setKey("da",a.toFixed(3));setKey("dv",(a/r).toFixed(2)+"0");setKey("r",r.toFixed(2)+" INR/Ltr");setKey("pst",a.toFixed(3)+" INR");renderRows();change()}
+// amount, rate and litres tied together, written into any list of rows (the open bill, or a bill in the bulk table)
+function applyAmt(rows,a,r){const L=(a/r).toFixed(2);
+ setAll(rows,"preset","Rs."+(Number.isInteger(a)?a:a.toFixed(2)));setAll(rows,"rate","Rs."+r.toFixed(2));setAll(rows,"sale","Rs."+a.toFixed(2));setAll(rows,"volume",L+"L");
+ setAll(rows,"da",a.toFixed(3));setAll(rows,"dv",L+"0");setAll(rows,"r",r.toFixed(2)+" INR/Ltr");setAll(rows,"pst",a.toFixed(3)+" INR")}
+function applyFill(){const a=num($("#qa")),r=num($("#qr"));if(!(r>0&&a>0))return;applyAmt(S.rows,a,r);renderRows();change()}
+// date and time: one pair of inputs drives whichever date rows the bill style has
+const p2=x=>String(x).padStart(2,"0"),MON=["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
+const ymd=n=>`${n.getFullYear()}-${p2(n.getMonth()+1)}-${p2(n.getDate())}`,hms=n=>`${p2(n.getHours())}:${p2(n.getMinutes())}:${p2(n.getSeconds())}`;
+const kvIn=(rows,k)=>rows.find(r=>r.t==="kv"&&nk(r.k)===k);
+const valIn=(rows,k)=>{const r=kvIn(rows,k);return r?pn(r.v):NaN};
+const amtOf=rows=>[valIn(rows,"sale"),valIn(rows,"da"),valIn(rows,"preset")].find(x=>x>0)||0;
+const rateOf=rows=>[valIn(rows,"rate"),valIn(rows,"r")].find(x=>x>0)||0;
+const parseD=v=>{v=String(v||"");let m=v.match(/^(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})/);if(m)return`${m[1]}-${p2(m[2])}-${p2(m[3])}`;
+ m=v.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})/);return m?`${m[3].length===2?"20"+m[3]:m[3]}-${p2(m[2])}-${p2(m[1])}`:""};
+const parseT=v=>{const m=String(v||"").match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?\s*([ap]m)?$/i);if(!m)return"";let h=+m[1];if(m[4])h=h%12+(/p/i.test(m[4])?12:0);return`${p2(h)}:${m[2]}:${p2(m[3]||0)}`};
+const fmtD=d=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d||"");return m?`${m[3]}/${m[2]}/${m[1]}`:""};
+function dtGet(rows){let d="",t="";const f=k=>{const r=kvIn(rows,k);return r?String(r.v||""):""};
+ d=parseD(f("date"));t=parseT(f("time"));
+ if(!d){const m=f("printdt").match(/(\d{1,2})([A-Za-z]{3})(\d{4})\s+(\d{1,2}):(\d{2})/),mi=m?MON.indexOf(m[2].toUpperCase()):-1;if(m&&mi>=0){d=`${m[3]}-${p2(mi+1)}-${p2(m[1])}`;t=`${p2(m[4])}:${m[5]}:00`}}
+ return{d,t}}
+function dtSet(rows,d,t){if(!d)return;const[Y,Mo,D]=d.split("-"),[h,mi,sc]=(t||"00:00:00").split(":"),when=new Date(+Y,+Mo-1,+D,+h,+mi,+(sc||0)),sale=new Date(when-60000);
+ setAll(rows,"date",`${p2(D)}/${p2(Mo)}/${Y}`);setAll(rows,"time",`${p2(h)}:${p2(mi)}:${p2(sc||0)}`);
+ setAll(rows,"datetime",`${p2(sale.getDate())}-${MON[sale.getMonth()]}-${sale.getFullYear()}  ${p2(sale.getHours())}:${p2(sale.getMinutes())}`);
+ setAll(rows,"printdt",`${p2(D)}${MON[+Mo-1]}${Y} ${p2(h)}:${p2(mi)}`)}
+function syncDT(){const a=document.activeElement,x=dtGet(S.rows);if(a!==$("#qd"))$("#qd").value=x.d;if(a!==$("#qt"))$("#qt").value=x.t}
+const onDT=()=>{const d=$("#qd").value,t=$("#qt").value;if(!d)return;dtSet(S.rows,d,t||"00:00:00");renderRows();loadSettings();renderReceipt();save()};
+$("#qd").oninput=$("#qt").oninput=onDT;
 const fromAmt=()=>{const a=num($("#qa")),r=num($("#qr"));if(a>0&&r>0)$("#qv").value=(a/r).toFixed(2);applyFill()};
 $("#qa").oninput=$("#qr").oninput=fromAmt;
 $("#qv").oninput=()=>{const l=num($("#qv")),r=num($("#qr"));if(!(l>0&&r>0))return;$("#qa").value=f2(l*r);applyFill()};
 // line spacing
 const setLh=v=>{S.s.lh=Math.min(2.4,Math.max(.6,+(+v).toFixed(2)));change()};
 $("#lsp").oninput=e=>setLh(e.target.value);$("#lsm").onclick=()=>setLh(S.s.lh-.05);$("#lsx").onclick=()=>setLh(+S.s.lh+.05);
-$("#qnow").onclick=()=>{const n=new Date(),p=x=>String(x).padStart(2,"0");
- setKey("date",`${p(n.getDate())}/${p(n.getMonth()+1)}/${n.getFullYear()}`);
- setKey("time",`${p(n.getHours())}:${p(n.getMinutes())}:${p(n.getSeconds())}`);
- const M=["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"],hm=d=>`${p(d.getHours())}:${p(d.getMinutes())}`,sale=new Date(n-60000);
- setKey("date time",`${p(sale.getDate())}-${M[sale.getMonth()]}-${sale.getFullYear()}  ${hm(sale)}`);setKey("print dt",`${p(n.getDate())}${M[n.getMonth()]}${n.getFullYear()} ${hm(n)}`);renderRows();change()};
+$("#qnow").onclick=()=>{const n=new Date();dtSet(S.rows,ymd(n),hms(n));renderRows();change()};
 
 // bill style switcher
 const paintVar=()=>document.querySelectorAll(".vb").forEach(b=>{const on=b.dataset.var===VARS.cur;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});
@@ -567,6 +623,14 @@ const hm=$("#hm");$("#hx").onclick=()=>hm.hidden=true;
 hm.addEventListener("click",e=>{if(e.target===hm)hm.hidden=true});addEventListener("keydown",e=>{if(e.key==="Escape")hm.hidden=true});
 if("serviceWorker" in navigator&&/^https?:/.test(location.protocol))addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 
+// ---------- input tabs (Single | Bulk CSV) and the "Other fields" accordion ----------
+const TK="billlabs.petrol.tab";
+function setTab(t){TAB=t;$("#pane-single").hidden=t!=="single";$("#pane-bulk").hidden=t!=="bulk";
+ [["tsingle","single"],["tbulk","bulk"]].forEach(([id,n])=>{const b=$("#"+id);b.classList.toggle("on",t===n);b.setAttribute("aria-selected",t===n)});
+ try{localStorage.setItem(TK,t)}catch(e){}
+ if(t==="bulk")blist();renderReceipt()}
+$("#tsingle").onclick=()=>setTab("single");$("#tbulk").onclick=()=>setTab("bulk");
+$("#oth").onclick=()=>{const o=$("#other"),open=o.hidden;o.hidden=!open;$("#oth").setAttribute("aria-expanded",open)};
 // ---------- bulk create from CSV ----------
 const BK="pumpbill_bulk_v1";
 let BULK=[];try{BULK=JSON.parse(localStorage.getItem(BK))||[]}catch(e){}
@@ -588,63 +652,73 @@ function parseCsv(t){
 const q=v=>/[",\r\n;]/.test(v)?'"'+String(v).replace(/"/g,'""')+'"':String(v);
 const DERIVED=["preset","sale","volume","da","dv","pst"];
 const kvKeys=()=>{const seen=new Set(),o=[];S.rows.forEach(r=>{if(r.t==="kv"){const k=(r.k||"").trim();if(k&&!seen.has(nk(k))){seen.add(nk(k));o.push(r)}}});return o};
+const BASEK=new Set(["preset","sale","volume","da","dv","pst","date","time","datetime","printdt","rate","r"]);
+const CSVK=["amount","rate","litres","date","time"];
 function templateCsv(){
- const kv=kvKeys(),hasCalc=kv.some(r=>DERIVED.includes(nk(r.k)));
- const cols=[];let amountAt=false;
- kv.forEach(r=>{if(DERIVED.includes(nk(r.k))){if(!amountAt){cols.push({h:"Amount",v:String(num($("#qa"))||"")});amountAt=true}}
-  else cols.push({h:r.k.trim(),v:(nk(r.k)==="rate"||nk(r.k)==="r")?String(num($("#qr"))||r.v||""):(r.v||"")})});
- if(!hasCalc&&!cols.length)return "";
+ const kv=kvKeys(),dt=dtGet(S.rows);
+ const cols=[{h:"Date",v:fmtD(dt.d)},{h:"Time",v:dt.t},{h:"Rate",v:String(num($("#qr"))||"")},{h:"Amount",v:String(num($("#qa"))||"")}];
+ kv.forEach(r=>{if(!BASEK.has(nk(r.k)))cols.push({h:r.k.trim(),v:r.v||""})});
  return "\ufeff"+cols.map(c=>q(c.h)).join(",")+"\r\n"+cols.map(c=>q(c.v)).join(",")+"\r\n"}
 const setAll=(rows,key,val)=>rows.forEach(r=>{if(r.t==="kv"&&nk(r.k)===key)r.v=val});
 function makeBill(head,cells){
  const rows=JSON.parse(JSON.stringify(S.rows)),val={};
  head.forEach((h,i)=>{const v=(cells[i]||"").trim();if(h&&v!=="")val[h]=v});
- let calc=false;
- const a=parseFloat((val.amount||"").replace(/[^0-9.]/g,"")),rt=parseFloat((val.rate||val.r||"").replace(/[^0-9.]/g,""))||num($("#qr"));
- if(a>0&&rt>0){calc=true;
-  setAll(rows,"preset","Rs."+(Number.isInteger(a)?a:a.toFixed(2)));setAll(rows,"rate","Rs."+rt.toFixed(2));
-  setAll(rows,"sale","Rs."+a.toFixed(2));setAll(rows,"volume",(a/rt).toFixed(2)+"L");
-  setAll(rows,"da",a.toFixed(3));setAll(rows,"dv",(a/rt).toFixed(2)+"0");setAll(rows,"r",rt.toFixed(2)+" INR/Ltr");setAll(rows,"pst",a.toFixed(3)+" INR")}
- Object.keys(val).forEach(k=>{if(k==="amount"||(calc&&(k==="rate"||k==="r")))return;setAll(rows,k,val[k])});
+ const cA=amtOf(rows)||num($("#qa")),cR=rateOf(rows)||num($("#qr"));
+ const r=pn(val.rate||val.r)||cR;let a=pn(val.amount);const l=pn(val.litres);
+ if(!(a>0)&&l>0&&r>0)a=+(l*r).toFixed(2);
+ if(a>0&&r>0)applyAmt(rows,a,r);else if(r>0&&cA>0&&(val.rate||val.r))applyAmt(rows,cA,r);
+ const d=parseD(val.date),t=parseT(val.time),dt=dtGet(rows);
+ if(d||t)dtSet(rows,d||dt.d||ymd(new Date()),t||dt.t||"00:00:00");
+ else{if(val.date)setAll(rows,"date",val.date);if(val.time)setAll(rows,"time",val.time)}
+ const done=new Set(["amount","rate","r","litres","date","time"]);
+ Object.keys(val).forEach(k=>{if(!done.has(k))setAll(rows,k,val[k])});
  return rows}
 const labelOf=rows=>{const f=k=>{const r=rows.find(r=>r.t==="kv"&&nk(r.k)===k);return r?(r.v||""):""};
  const title=f("billno")||f("trnsid")||f("txn")||(rows.find(r=>r.t==="kv"&&r.v)||{}).v||"Bill";
  const sub=[f("date"),f("time"),f("datetime"),f("sale"),f("da"),f("vehino")].filter(Boolean).join(" · ");return[title,sub]};
-function bmsg(){const el=$("#bres");
- if(!pending){el.innerHTML="";return}
- const p=pending;
- el.innerHTML=`<div class="bsum"><p><b>${esc(p.name)}</b>: ${p.bills.length} of ${p.total} rows are ready.</p>`+
-  (p.error?`<p class="berr">${esc(p.error)}</p>`:"")+
-  (p.unknown.length?`<p class="small">Ignored columns (no matching key): ${esc(p.unknown.join(", "))}</p>`:"")+
-  (p.skipped.length?`<details><summary>${p.skipped.length} rows will be skipped</summary><ul>${p.skipped.slice(0,100).map(x=>`<li>Row ${x}: nothing matched a column</li>`).join("")}</ul></details>`:"")+
-  `<div class="bar"><button id="bgo" class="pri tbtn"${p.bills.length&&!p.error?"":" disabled"}>Create ${p.bills.length} bills</button><button id="bno" class="tbtn">Cancel</button></div></div>`}
-function blist(){const el=$("#blist");
- if(!BULK.length){el.innerHTML="";return}
- el.innerHTML=`<div class="bhead"><b>Created bills (${BULK.length})</b><div class="bar" style="margin:0"><button id="pall" class="pri tbtn">${ic("print")}<span>Print all</span></button><button id="tpall" class="tbtn" data-tip="Send every bill to the thermal printer, one after another">${ic("bt")}<span>Thermal all</span></button><button id="iall" class="tbtn" data-tip="Download every bill as a PNG image inside one ZIP file">${ic("dlimg")}<span>Images (ZIP)</span></button><button id="dall" class="tbtn">${ic("trash")}<span>Delete all</span></button></div></div>`+
-  BULK.slice(0,shown).map((b,i)=>{const[t,sub]=labelOf(b.rows);return `<div class="bi" data-id="${b.id}"><div class="bn"><b>${i+1}. ${esc(t)}<span class="vtag">${(b.v||(stOf(b).ff==="mono"?"small":"big"))==="big"?"Big":"Small"}</span></b><small>${esc(sub)}</small></div><div class="ba">
-   <button class="ib" data-b="view" data-tip="Preview">${ic("eye")}</button><button class="ib" data-b="print" data-tip="Print this bill">${ic("print")}</button><button class="ib" data-b="tp" data-tip="Print on thermal printer">${ic("bt")}</button><button class="ib" data-b="img" data-tip="Download this bill as an image (PNG)">${ic("dlimg")}</button><button class="ib red" data-b="del" data-tip="Delete this bill">${ic("trash")}</button></div></div>`}).join("")+
-  (BULK.length>shown?`<div class="bar"><button id="bmore" class="tbtn">Show ${Math.min(50,BULK.length-shown)} more</button></div>`:"")}
+let SELID=null,TAB="single";
+const selBill=()=>TAB==="bulk"?(BULK.find(b=>b.id===SELID)||null):null;
+const selFix=()=>{if(!BULK.some(b=>b.id===SELID))SELID=BULK.length?BULK[0].id:null};
+const note=h=>{$("#bres").innerHTML=h?`<div class="bsum">${h}<div class="bar"><button id="bno" class="tbtn" type="button">Dismiss</button></div></div>`:""};
+const rowInfo=b=>{const dt=dtGet(b.rows),a=amtOf(b.rows),r=rateOf(b.rows),l=a>0&&r>0?a/r:(valIn(b.rows,"volume")||valIn(b.rows,"dv")||0);return{d:fmtD(dt.d),t:dt.t,a,r,l,ok:a>0&&r>0}};
+function bulkCols(){const seen=new Set(),o=[];BULK.forEach(b=>b.rows.forEach(r=>{if(r.t!=="kv")return;const n=nk(r.k);if(!n||BASEK.has(n)||seen.has(n))return;seen.add(n);o.push({n,h:r.k.trim()})}));return o}
+function blist(){const el=$("#blist");selFix();
+ if(!BULK.length){el.innerHTML=`<p class="small">No bills yet.</p>`;return}
+ const cols=bulkCols(),info=BULK.map(rowInfo),good=info.filter(x=>x.ok),bad=info.length-good.length,sum=k=>good.reduce((t,x)=>t+x[k],0);
+ const td=(c,v,cl)=>`<td data-c="${c}"${cl?` class="${cl}"`:""}>${esc(v)}</td>`;
+ const rows=BULK.slice(0,shown).map((b,i)=>{const x=info[i];
+  return `<tr data-id="${b.id}" class="${x.ok?"ok":"bad"}${b.id===SELID?" sel":""}"><th scope="row">${i+1}</th>`+td("date",x.d)+td("time",x.t)+td("amount",x.a>0?f2(x.a):"","n")+td("litres",x.l>0?x.l.toFixed(2):"","n")+td("rate",x.r>0?f2(x.r):"","n")+
+   cols.map(c=>{const r=kvIn(b.rows,c.n);return td("k:"+c.n,r?r.v||"":"")}).join("")+
+   `<td class="ra"><button class="ib" data-b="view" data-tip="Preview" aria-label="Preview">${ic("eye")}</button><button class="ib" data-b="print" data-tip="Print this bill" aria-label="Print">${ic("print")}</button><button class="ib" data-b="tp" data-tip="Print on thermal printer" aria-label="Thermal print">${ic("bt")}</button><button class="ib" data-b="img" data-tip="Download as image (PNG)" aria-label="Download image">${ic("dlimg")}</button><button class="ib red" data-b="del" data-tip="Delete this bill" aria-label="Delete">${ic("x")}</button></td></tr>`}).join("");
+ el.innerHTML=`<div class="bhead"><b>Bills (${BULK.length})</b><div class="bar" style="margin:0"><button id="pall" class="pri tbtn" type="button">${ic("print")}<span>Print all</span></button><button id="tpall" class="tbtn" type="button" data-tip="Send every bill to the thermal printer, one after another">${ic("bt")}<span>Thermal all</span></button><button id="iall" class="tbtn" type="button" data-tip="Download every bill as a PNG image inside one ZIP">${ic("dlimg")}<span>Images (ZIP)</span></button><button id="dall" class="tbtn red" type="button">${ic("x")}<span>Delete all</span></button></div></div>
+ <div class="gstats"><div class="gstat"><span>Entries</span><b>${BULK.length}</b></div><div class="gstat"><span>Total amount (Rs.)</span><b>${f2(sum("a"))}</b></div><div class="gstat"><span>Total litres</span><b>${sum("l").toFixed(2)}</b></div>${bad?`<div class="gstat bad"><span>Need fixing</span><b>${bad}</b></div>`:""}</div>
+ <div class="gwrap"><table class="gt"><thead><tr><th>#</th><th>Date</th><th>Time</th><th>Amount</th><th>Litres</th><th>Rate</th>${cols.map(c=>`<th>${esc(c.h)}</th>`).join("")}<th></th></tr></thead><tbody>${rows}</tbody></table></div>
+ <p class="small">Double-click a cell to edit it. Green rows are ready, red rows need an amount and a rate. Click a row to see it in the preview.</p>`+
+ (BULK.length>shown?`<div class="bar"><button id="bmore" class="tbtn" type="button">Show ${Math.min(100,BULK.length-shown)} more</button></div>`:"")}
 $("#btpl").onclick=()=>{const t=templateCsv();if(!t){alert("Add some Key Value rows first, the CSV columns come from them.");return}
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/csv;charset=utf-8"}));a.download="pump-bill-template.csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
 $("#bup").onclick=()=>$("#bfile").click();
-$("#bfile").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+async function loadCsv(f){
  const buf=await f.arrayBuffer();let txt;try{txt=new TextDecoder("utf-8",{fatal:true}).decode(buf)}catch(x){txt=new TextDecoder("windows-1252").decode(buf)}
  const t=parseCsv(txt);
- if(t.length<2){pending={v:VARS.cur,name:f.name,bills:[],total:0,unknown:[],skipped:[],error:"The file needs a header row and at least one data row."};bmsg();return}
+ if(t.length<2){note(`<p class="berr">${esc(f.name)}: the file needs a header row and at least one data row.</p>`);return}
  const head=t[0].map(nk),known=new Set(kvKeys().map(r=>nk(r.k)));
- const hasCalc=DERIVED.some(k=>known.has(k));
- const ok=h=>known.has(h)||(h==="amount"&&hasCalc);
+ const ok=h=>known.has(h)||CSVK.includes(h);
  const unknown=t[0].filter((h,i)=>h.trim()&&!ok(head[i]));
+ if(!head.some(ok)){note(`<p class="berr">${esc(f.name)}: no column matches. Use the template CSV for the headers.</p>`);return}
  const bills=[],skipped=[];
  t.slice(1).forEach((cells,i)=>{if(head.some((h,j)=>ok(h)&&(cells[j]||"").trim()!==""))bills.push(makeBill(head,cells));else skipped.push(i+2)});
- pending={v:VARS.cur,name:f.name,bills,total:t.length-1,unknown,skipped,error:head.some(ok)?"":"No column matches a Key in your bill rows. Use the template CSV for the headers."};
- bmsg()};
-$("#bres").addEventListener("click",e=>{
- if(e.target.closest("#bno")){pending=null;bmsg()}
- else if(e.target.closest("#bgo")){const stamp=Date.now();
-  BULK=pending.bills.map((rows,i)=>({id:stamp+"-"+i,v:pending.v,rows})).concat(BULK);shown=50;
-  if(!bsave())alert("Browser storage is full, so these bills will not be kept after reload.");
-  pending=null;bmsg();blist()}});
+ const stamp=Date.now();BULK=bills.map((rows,i)=>({id:stamp+"-"+i,v:VARS.cur,rows})).concat(BULK);shown=Math.max(shown,100);
+ if(!bsave())alert("Browser storage is full, so these bills will not be kept after reload.");
+ SELID=BULK.length?BULK[0].id:null;blist();renderReceipt();
+ note(`<p><b>${esc(f.name)}</b>: ${bills.length} of ${t.length-1} rows added to the table.</p>`+
+  (unknown.length?`<p class="small">Ignored columns (no matching key): ${esc(unknown.join(", "))}</p>`:"")+
+  (skipped.length?`<p class="small">Skipped rows (nothing matched): ${skipped.slice(0,40).join(", ")}${skipped.length>40?"\u2026":""}</p>`:""))}
+$("#bfile").onchange=e=>{const f=e.target.files[0];e.target.value="";if(f)loadCsv(f)};
+{const bx=$("#bulk");["dragenter","dragover"].forEach(t=>bx.addEventListener(t,e=>{if(e.dataTransfer&&[...e.dataTransfer.types].includes("Files")){e.preventDefault();bx.classList.add("drop-on")}}));
+ ["dragleave","drop"].forEach(t=>bx.addEventListener(t,()=>bx.classList.remove("drop-on")));
+ bx.addEventListener("drop",e=>{const f=e.dataTransfer&&e.dataTransfer.files[0];if(f){e.preventDefault();loadCsv(f)}})}
+$("#bres").addEventListener("click",e=>{if(e.target.closest("#bno"))note("")});
 const rcOf=id=>BULK.find(b=>b.id===id);
 function printBills(list){const bp=$("#bulkprint");bp.innerHTML="";
  list.forEach(b=>{const d=document.createElement("div");d.className="rcpt";fillReceipt(d,b.rows,stOf(b));bp.appendChild(d)});
@@ -752,19 +826,34 @@ function openView(b){viewing=b;const[t]=labelOf(b.rows);$("#ptitle").textContent
  $("#pm").querySelector(".pstage").scrollTop=0;$("#pm").hidden=false}
 const vGo=d=>{const i=vIdx()+d;if(i>=0&&i<BULK.length)openView(BULK[i])};
 $("#pprev").onclick=()=>vGo(-1);$("#pnext").onclick=()=>vGo(1);
+// edit a cell in place; amount, rate and litres stay tied together
+function commitCell(b,c,v){const rows=b.rows,a=amtOf(rows),r=rateOf(rows)||num($("#qr"));
+ if(c==="date"){const d=parseD(v);if(d)dtSet(rows,d,dtGet(rows).t||"00:00:00")}
+ else if(c==="time"){const t=parseT(v);if(t)dtSet(rows,dtGet(rows).d||ymd(new Date()),t)}
+ else if(c==="amount"){const x=pn(v);if(x>0&&r>0)applyAmt(rows,x,r)}
+ else if(c==="rate"){const x=pn(v);if(x>0&&a>0)applyAmt(rows,a,x)}
+ else if(c==="litres"){const x=pn(v);if(x>0&&r>0)applyAmt(rows,+(x*r).toFixed(2),r)}
+ else if(c.startsWith("k:"))setAll(rows,c.slice(2),v);
+ bsave()}
+$("#blist").addEventListener("dblclick",e=>{const td=e.target.closest("td[data-c]");if(!td||td.querySelector("input"))return;
+ const b=rcOf(td.closest("tr").dataset.id);if(!b)return;
+ const inp=document.createElement("input");inp.className="ce";inp.value=td.textContent;td.textContent="";td.appendChild(inp);inp.focus();inp.select();
+ let done=false;const fin=ok=>{if(done)return;done=true;if(ok)commitCell(b,td.dataset.c,inp.value.trim());blist();renderReceipt()};
+ inp.addEventListener("keydown",ev=>{if(ev.key==="Enter")fin(true);else if(ev.key==="Escape")fin(false)});inp.addEventListener("blur",()=>fin(true))});
 $("#blist").addEventListener("click",e=>{
  if(e.target.closest("#pall"))return askPrint(BULK);
  if(e.target.closest("#tpall"))return thermalPrint(BULK,e.target.closest("#tpall"));
  if(e.target.closest("#iall"))return zipImages(BULK,e.target.closest("#iall"));
- if(e.target.closest("#dall")){if(confirm("Delete all "+BULK.length+" bills from this list?")){BULK=[];bsave();blist()}return}
- if(e.target.closest("#bmore")){shown+=50;blist();return}
- const btn=e.target.closest("[data-b]");if(!btn)return;
- const b=rcOf(btn.closest(".bi").dataset.id);if(!b)return;
+ if(e.target.closest("#dall")){if(confirm("Delete all "+BULK.length+" bills from this table?")){BULK=[];bsave();blist();renderReceipt()}return}
+ if(e.target.closest("#bmore")){shown+=100;blist();return}
+ const tr=e.target.closest("tr[data-id]");if(!tr)return;
+ const b=rcOf(tr.dataset.id),btn=e.target.closest("[data-b]");if(!b)return;
+ if(!btn){if(e.target.closest("input"))return;SELID=b.id;document.querySelectorAll("#blist tr.sel").forEach(x=>x.classList.remove("sel"));tr.classList.add("sel");renderReceipt();return}
  if(btn.dataset.b==="view")openView(b);
  else if(btn.dataset.b==="print")askPrint([b]);
  else if(btn.dataset.b==="tp")thermalPrint([b],btn);
  else if(btn.dataset.b==="img")imageBtn(btn,b.rows,stOf(b));
- else{BULK=BULK.filter(x=>x!==b);bsave();blist()}});
+ else{BULK=BULK.filter(x=>x!==b);bsave();blist();renderReceipt()}});
 $("#px").onclick=()=>$("#pm").hidden=true;
 $("#pm").addEventListener("click",e=>{if(e.target===$("#pm"))$("#pm").hidden=true});
 addEventListener("keydown",e=>{if(e.key==="Escape")$("#pm").hidden=true});
@@ -926,13 +1015,13 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Q&&Q.runn
   title:"Petrol bill",bare:true,
   menu:[{label:"How editing works",icon:"help",run:()=>{hm.hidden=false}}],
   print:{label:"Print this bill",
-   thermal:()=>{renderReceipt();askPrint([cur()],true)},
-   system:()=>{renderReceipt();sysPrint([cur()],true)}},
+   thermal:()=>{const b=selBill();if(b)return askPrint([b]);renderReceipt();askPrint([cur()],true)},
+   system:()=>{const b=selBill();if(b)return sysPrint([b]);renderReceipt();sysPrint([cur()],true)}},
   downloads:()=>{
    const d=[
-    {fmt:"image",short:"PNG",label:"PNG image",icon:"image",run:()=>imageSave(S.rows,undefined,"png")},
-    {fmt:"image",short:"JPEG",label:"JPEG image",icon:"image",run:()=>imageSave(S.rows,undefined,"jpg")},
-    {fmt:"pdf",short:"PDF",label:"PDF",icon:"file",closeFirst:true,run:()=>{renderReceipt();window.print()}}];
+    {fmt:"image",short:"PNG",label:"PNG image",icon:"image",run:()=>{const b=selBill();return imageSave(b?b.rows:S.rows,b?stOf(b):undefined,"png")}},
+    {fmt:"image",short:"JPEG",label:"JPEG image",icon:"image",run:()=>{const b=selBill();return imageSave(b?b.rows:S.rows,b?stOf(b):undefined,"jpg")}},
+    {fmt:"pdf",short:"PDF",label:"PDF",icon:"file",closeFirst:true,run:()=>{const b=selBill();if(b)printBills([b]);else{renderReceipt();window.print()}}}];
    if(BULK.length){const g=`All ${BULK.length} created bills`;
     d.push({group:g,label:"PDFs (ZIP)",desc:"One PDF per bill in one ZIP file",icon:"zip",run:()=>zipPdfAll(BULK)},
            {group:g,label:"PNG images (ZIP)",desc:"One picture per bill in one ZIP file",icon:"zip",run:()=>zipAll(BULK,"png")},
@@ -942,6 +1031,6 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Q&&Q.runn
  });
 })();
 blist();
-loadSettings();renderRows();calc();renderReceipt();paintVar();
+loadSettings();renderRows();calc();renderReceipt();paintVar();{let t="single";try{t=localStorage.getItem(TK)==="bulk"?"bulk":"single"}catch(e){}setTab(t)}
 </script>
 </body></html>
